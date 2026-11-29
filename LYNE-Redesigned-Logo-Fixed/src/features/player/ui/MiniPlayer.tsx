@@ -556,6 +556,7 @@ function MiniPlayer({
   return (
     <div
       ref={miniPlayerRootRef}
+      data-lyne-mini-player
       className="relative h-[64px] w-full select-none"
     >
       <AnimatePresence>
