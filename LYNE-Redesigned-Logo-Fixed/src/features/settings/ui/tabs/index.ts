@@ -8,3 +8,4 @@ export { DiscordTab } from "./DiscordTab";
 export { YoutubeTab } from "./YoutubeTab";
 export { ListeningStatsTab } from "./ListeningStatsTab";
 export { ProfileTab } from "./ProfileTab";
+export { SocialTab } from "./SocialTab";
