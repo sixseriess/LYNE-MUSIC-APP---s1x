@@ -5,7 +5,7 @@ import { api } from "@/shared/api";
 import type { UserProfile } from "@/shared/contracts/users";
 import type { ApiUserPlaylist } from "@/shared/contracts/playlists";
 import { collectionPath, collectionPreviewState } from "@/features/collection/lib/collectionPreview";
-import { socialRequest } from "@/shared/api/socialApi";
+import { socialMediaUrl, socialRequest } from "@/shared/api/socialApi";
 
 export default function UserProfilePage() {
   const { username = "" } = useParams<{ username: string }>();
@@ -18,7 +18,7 @@ export default function UserProfilePage() {
   const [connectionsTab, setConnectionsTab] = useState<"followers" | "following" | null>(null);
   const [connections, setConnections] = useState<UserProfile[]>([]);
   const [connectionsLoading, setConnectionsLoading] = useState(false);
-  const [socialPins, setSocialPins] = useState<Array<{targetType:"user"|"playlist";targetId:string;position:number;pinnedUsername?:string}>>([]);
+  const [socialPins, setSocialPins] = useState<Array<{targetType:"user"|"playlist";targetId:string;position:number;pinnedUsername?:string;pinnedAvatar?:string}>>([]);
 
   const load = useCallback(async () => {
     if (!username) return;
@@ -150,7 +150,7 @@ export default function UserProfilePage() {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
             {socialPins.map((pin) => (
               <button key={pin.targetType + pin.targetId} type="button" onClick={() => pin.targetType === "user" ? navigate("/user/" + encodeURIComponent(pin.pinnedUsername || pin.targetId)) : navigate(collectionPath("playlist", pin.targetId))} className="flex min-w-0 items-center gap-3 rounded-[14px] border border-border-primary/70 bg-bg-glass p-3 text-left backdrop-blur-xl transition-colors hover:bg-bg-elevated">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-bg-elevated text-text-secondary">{pin.targetType === "user" ? <User2Fill size={18} /> : <PlaylistFill size={18} />}</span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-bg-elevated text-text-secondary">{pin.targetType === "user" && pin.pinnedAvatar ? <img src={socialMediaUrl(pin.pinnedAvatar)} alt="" className="h-full w-full object-cover" /> : pin.targetType === "user" ? <User2Fill size={18} /> : <PlaylistFill size={18} />}</span>
                 <span className="min-w-0"><span className="block truncate text-[12px] font-semibold text-text-primary">{pin.targetType === "user" ? (pin.pinnedUsername || "LYNE user") : "Pinned playlist"}</span><span className="block text-[10px] text-text-tertiary">{pin.targetType === "user" ? "LYNE user" : "Playlist"}</span></span>
               </button>
             ))}
