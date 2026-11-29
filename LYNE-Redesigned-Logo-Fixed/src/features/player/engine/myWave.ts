@@ -135,6 +135,7 @@ export function arrangeRadioTracks(
     score: familiarityScore(track, profile),
   }));
   const fresh = ranked.filter((entry) => entry.score === 0);
+  if (mode === "new") return fresh.slice(0, 20).map((entry) => entry.track);
   const familiar = ranked
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index);
@@ -152,7 +153,6 @@ export function arrangeRadioTracks(
   familiar.sort((a, b) => b.score - a.score || a.index - b.index);
 
   const freshRatio = mode === "familiar" ? 0.1
-    : mode === "new" ? 1
     : mode === "balanced" ? 0.5
     : mode === "fresh" ? 0.7
     : 0.25;
@@ -168,10 +168,6 @@ export function arrangeRadioTracks(
 
   const selectedFresh = fresh.slice(0, freshCount);
   const selectedFamiliar = familiar.slice(0, familiarCount);
-  if (mode === "new") {
-    return [...selectedFresh, ...selectedFamiliar].map((entry) => entry.track);
-  }
-
   const result: typeof ranked = [];
   let freshIndex = 0;
   let familiarIndex = 0;
