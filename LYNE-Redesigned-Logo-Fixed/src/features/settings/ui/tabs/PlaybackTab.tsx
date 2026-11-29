@@ -33,16 +33,46 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
 
   useEffect(() => {
     setMounted(true);
-    if (getSocialToken()) {
-      void socialRequest<{ mode: string }>("/v1/me/wave-preferences").then(({ mode }) => {
-        const fromServer: Record<string, string> = { auto: "auto", familiar_10: "familiar", new: "new", balanced: "balanced", your_pace: "your-pace", fresh_70: "fresh" };
-        setMyWaveMode(fromServer[mode] || "auto");
-      }).catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
-    }
+    let savedWaveMode = "";
     try {
-      const savedWaveMode = localStorage.getItem("lyne_my_wave_mode_v1");
-      if (savedWaveMode && ["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(savedWaveMode)) setMyWaveMode(savedWaveMode);
+      const saved = localStorage.getItem("lyne_my_wave_mode_v1") || "";
+      if (["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(saved)) {
+        savedWaveMode = saved;
+        setMyWaveMode(saved);
+      }
     } catch {}
+
+    if (getSocialToken()) {
+      const fromServer: Record<string, string> = {
+        auto: "auto",
+        familiar_10: "familiar",
+        new: "new",
+        balanced: "balanced",
+        your_pace: "your-pace",
+        fresh_70: "fresh",
+      };
+      const toServer: Record<string, string> = {
+        auto: "auto",
+        familiar: "familiar_10",
+        new: "new",
+        balanced: "balanced",
+        "your-pace": "your_pace",
+        fresh: "fresh_70",
+      };
+      void socialRequest<{ mode: string }>("/v1/me/wave-preferences")
+        .then(({ mode }) => {
+          const remoteMode = fromServer[mode] || "auto";
+          if (remoteMode === "auto" && savedWaveMode && savedWaveMode !== "auto") {
+            setMyWaveMode(savedWaveMode);
+            return socialRequest("/v1/me/wave-preferences", {
+              method: "PUT",
+              body: JSON.stringify({ mode: toServer[savedWaveMode] || "auto" }),
+            });
+          }
+          setMyWaveMode(remoteMode);
+        })
+        .catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
+    }
     let active = true;
     const mediaDevices = navigator.mediaDevices;
     const refreshOutputs = async () => {
