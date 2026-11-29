@@ -18,6 +18,7 @@ interface FamiliarityProfile {
   likedTrackIds: Set<string>;
   artistPlayCounts: Map<string, number>;
   recentTrackOrder: Map<string, number>;
+  familiarTracks: ApiRadioTrack[];
 }
 
 const EMPTY_PROFILE: FamiliarityProfile = {
@@ -25,6 +26,7 @@ const EMPTY_PROFILE: FamiliarityProfile = {
   likedTrackIds: new Set(),
   artistPlayCounts: new Map(),
   recentTrackOrder: new Map(),
+  familiarTracks: [],
 };
 
 let cachedProfile: FamiliarityProfile | null = null;
@@ -58,7 +60,9 @@ async function loadFamiliarityProfile(): Promise<FamiliarityProfile> {
     likedTrackIds: new Set(),
     artistPlayCounts: new Map(),
     recentTrackOrder: new Map(),
+    familiarTracks: [],
   };
+  const familiarById = new Map<string, ApiRadioTrack>();
 
   if (historyResult.status === "fulfilled") {
     historyResult.value.items.forEach((entry, index) => {
@@ -66,6 +70,9 @@ async function loadFamiliarityProfile(): Promise<FamiliarityProfile> {
       if (!track?.id) return;
       profile.playedTrackIds.add(track.id);
       profile.recentTrackOrder.set(track.id, index);
+      if (entry.playedDurationMs >= 30_000 || entry.completionRate >= 0.5) {
+        familiarById.set(track.id, track);
+      }
       for (const artist of track.artists ?? []) {
         if (artist.id) profile.artistPlayCounts.set(
           artist.id,
@@ -77,9 +84,13 @@ async function loadFamiliarityProfile(): Promise<FamiliarityProfile> {
 
   if (likesResult.status === "fulfilled") {
     for (const item of likesResult.value.items) {
-      if (item.track?.id) profile.likedTrackIds.add(item.track.id);
+      if (item.track?.id) {
+        profile.likedTrackIds.add(item.track.id);
+        familiarById.set(item.track.id, item.track);
+      }
     }
   }
+  profile.familiarTracks = Array.from(familiarById.values());
   return profile;
 }
 
@@ -114,31 +125,61 @@ export function arrangeRadioTracks(
   mode: MyWaveMode,
   profile: FamiliarityProfile = EMPTY_PROFILE,
 ): ApiRadioTrack[] {
-  if (mode === "auto" || items.length < 2) return items;
+  if (mode === "auto" || items.length === 0) return items;
 
-  const ranked = items.map((track, index) => ({ track, index, score: familiarityScore(track, profile) }));
-  const familiar = ranked.filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.index - b.index);
+  const ranked = items.map((track, index) => ({
+    track,
+    index,
+    score: familiarityScore(track, profile),
+  }));
   const fresh = ranked.filter((entry) => entry.score === 0);
-  if (mode === "new") return [...fresh, ...familiar].map((entry) => entry.track);
+  const familiar = ranked
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index);
+  const includedIds = new Set(items.map((track) => track.id));
+
+  for (const track of profile.familiarTracks) {
+    if (!track.id || includedIds.has(track.id)) continue;
+    includedIds.add(track.id);
+    familiar.push({
+      track,
+      index: items.length + familiar.length,
+      score: familiarityScore(track, profile),
+    });
+  }
+  familiar.sort((a, b) => b.score - a.score || a.index - b.index);
 
   const freshRatio = mode === "familiar" ? 0.1
+    : mode === "new" ? 1
     : mode === "balanced" ? 0.5
     : mode === "fresh" ? 0.7
     : 0.25;
+  const targetCount = Math.min(20, fresh.length + familiar.length);
+  let freshCount = Math.min(fresh.length, Math.round(targetCount * freshRatio));
+  let familiarCount = Math.min(familiar.length, targetCount - freshCount);
 
-  if (familiar.length === 0 || fresh.length === 0) return items;
+  // If one side has fewer candidates than the selected mix needs, fill from the other.
+  if (freshCount + familiarCount < targetCount) {
+    freshCount = Math.min(fresh.length, targetCount - familiarCount);
+    familiarCount = Math.min(familiar.length, targetCount - freshCount);
+  }
+
+  const selectedFresh = fresh.slice(0, freshCount);
+  const selectedFamiliar = familiar.slice(0, familiarCount);
+  if (mode === "new") {
+    return [...selectedFresh, ...selectedFamiliar].map((entry) => entry.track);
+  }
 
   const result: typeof ranked = [];
   let freshIndex = 0;
   let familiarIndex = 0;
-  while (freshIndex < fresh.length || familiarIndex < familiar.length) {
+  while (freshIndex < selectedFresh.length || familiarIndex < selectedFamiliar.length) {
     const desiredFreshCount = Math.round((result.length + 1) * freshRatio);
-    const shouldAddFresh = freshIndex < fresh.length &&
-      (familiarIndex >= familiar.length || freshIndex < desiredFreshCount);
-    if (shouldAddFresh) result.push(fresh[freshIndex++]);
-    else if (familiarIndex < familiar.length) result.push(familiar[familiarIndex++]);
-    else result.push(fresh[freshIndex++]);
+    const shouldAddFresh = freshIndex < selectedFresh.length &&
+      (familiarIndex >= selectedFamiliar.length || freshIndex < desiredFreshCount);
+    if (shouldAddFresh) result.push(selectedFresh[freshIndex++]);
+    else if (familiarIndex < selectedFamiliar.length) result.push(selectedFamiliar[familiarIndex++]);
+    else result.push(selectedFresh[freshIndex++]);
   }
   return result.map((entry) => entry.track);
 }
