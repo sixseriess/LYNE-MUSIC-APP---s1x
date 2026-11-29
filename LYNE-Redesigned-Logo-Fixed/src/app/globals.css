@@ -639,3 +639,80 @@ body {
 }
 
 .theme-logo { filter: none !important; }
+
+
+/* LYNE desktop polish: consistent frosted surfaces, calmer depth and clearer focus. */
+:root {
+  --lyne-glass-fill: rgba(255, 255, 255, 0.62);
+  --lyne-glass-border: rgba(24, 24, 27, 0.08);
+  --lyne-glass-shadow: 0 14px 42px rgba(20, 20, 24, 0.08);
+}
+:root[data-theme="dark"],
+:root.dark {
+  --lyne-glass-fill: rgba(24, 24, 28, 0.76);
+  --lyne-glass-border: rgba(255, 255, 255, 0.085);
+  --lyne-glass-shadow: 0 18px 52px rgba(0, 0, 0, 0.24);
+}
+
+/* Keep the desktop shell airy; surfaces should feel layered, not like boxed panels. */
+.app-shell-enter aside > div,
+.app-shell-enter header [data-no-window-drag],
+.app-shell-enter [data-dialog-container],
+.app-shell-enter [data-dropdown-menu] {
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+.app-shell-enter aside > div {
+  background: var(--lyne-glass-fill) !important;
+  border: 1px solid var(--lyne-glass-border) !important;
+  box-shadow: var(--lyne-glass-shadow), inset 0 1px rgba(255,255,255,0.06);
+}
+.app-shell-enter header [data-no-window-drag] {
+  border: 1px solid var(--lyne-glass-border);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.045);
+}
+.app-shell-enter button:focus-visible,
+.app-shell-enter a:focus-visible,
+.app-shell-enter input:focus-visible,
+.app-shell-enter textarea:focus-visible,
+.app-shell-enter [role="button"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-primary) 78%, transparent);
+  outline-offset: 3px;
+}
+
+/* Search people rows match LYNE's glass language and keep the action easy to scan. */
+.app-shell-enter [data-lyne-person-row] {
+  border: 1px solid transparent;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.app-shell-enter [data-lyne-person-row]:hover {
+  background: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-glass));
+  border-color: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+.app-shell-enter [data-lyne-person-row] button {
+  border-color: var(--lyne-glass-border);
+  background: var(--lyne-glass-fill);
+  backdrop-filter: blur(16px);
+}
+.app-shell-enter [data-lyne-person-row] button:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 38%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 12%, var(--lyne-glass-fill));
+}
+
+/* Soft hover feedback for library and search rows without changing their layout. */
+.app-shell-enter [data-song-card],
+.app-shell-enter [data-library-item] {
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.app-shell-enter [data-song-card]:hover,
+.app-shell-enter [data-library-item]:hover {
+  background-color: color-mix(in srgb, var(--accent-primary) 5%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-enter button,
+  .app-shell-enter a,
+  .app-shell-enter [data-lyne-person-row] {
+    transition: none !important;
+  }
+}
