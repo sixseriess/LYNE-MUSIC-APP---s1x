@@ -69,6 +69,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
               body: JSON.stringify({ mode: toServer[savedWaveMode] || "auto" }),
             });
           }
+          try { localStorage.setItem("lyne_my_wave_mode_v1", remoteMode); } catch {}
           setMyWaveMode(remoteMode);
         })
         .catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
