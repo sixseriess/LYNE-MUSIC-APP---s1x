@@ -29,7 +29,7 @@ const freshCount = (items: ApiRadioTrack[]) =>
 
 describe("My Wave recommendation modes", () => {
   it("leaves Auto in server-provided order", () => {
-    expect(arrangeRadioTracks(tracks, "auto", profile)).toEqual(tracks);
+    expect(arrangeRadioTracks(tracks, "auto", profile)).toEqual(tracks.slice(0, 20));
   });
 
   it("puts unheard tracks first in New mode", () => {
