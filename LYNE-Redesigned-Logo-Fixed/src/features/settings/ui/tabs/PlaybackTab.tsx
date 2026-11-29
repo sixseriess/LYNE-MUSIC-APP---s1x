@@ -1,6 +1,6 @@
 import { useState, useEffect, type ChangeEvent } from "react";
 import { useTranslation } from "@/languages";
-import { playerRuntime, usePlayerStore } from "@/features/player";
+import { playerEngine, playerRuntime, usePlayerStore } from "@/features/player";
 import { ToggleSwitch } from "@/shared/ui";
 import { Slider } from "@/shared/ui/Slider";
 import { SettingRow, SettingSection, SegmentedControl } from "../controls";
@@ -33,16 +33,47 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
 
   useEffect(() => {
     setMounted(true);
-    if (getSocialToken()) {
-      void socialRequest<{ mode: string }>("/v1/me/wave-preferences").then(({ mode }) => {
-        const fromServer: Record<string, string> = { auto: "auto", familiar_10: "familiar", new: "new", balanced: "balanced", your_pace: "your-pace", fresh_70: "fresh" };
-        setMyWaveMode(fromServer[mode] || "auto");
-      }).catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
-    }
+    let savedWaveMode = "";
     try {
-      const savedWaveMode = localStorage.getItem("lyne_my_wave_mode_v1");
-      if (savedWaveMode && ["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(savedWaveMode)) setMyWaveMode(savedWaveMode);
+      const saved = localStorage.getItem("lyne_my_wave_mode_v1") || "";
+      if (["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(saved)) {
+        savedWaveMode = saved;
+        setMyWaveMode(saved);
+      }
     } catch {}
+
+    if (getSocialToken()) {
+      const fromServer: Record<string, string> = {
+        auto: "auto",
+        familiar_10: "familiar",
+        new: "new",
+        balanced: "balanced",
+        your_pace: "your-pace",
+        fresh_70: "fresh",
+      };
+      const toServer: Record<string, string> = {
+        auto: "auto",
+        familiar: "familiar_10",
+        new: "new",
+        balanced: "balanced",
+        "your-pace": "your_pace",
+        fresh: "fresh_70",
+      };
+      void socialRequest<{ mode: string }>("/v1/me/wave-preferences")
+        .then(({ mode }) => {
+          const remoteMode = fromServer[mode] || "auto";
+          if (remoteMode === "auto" && savedWaveMode && savedWaveMode !== "auto") {
+            setMyWaveMode(savedWaveMode);
+            return socialRequest("/v1/me/wave-preferences", {
+              method: "PUT",
+              body: JSON.stringify({ mode: toServer[savedWaveMode] || "auto" }),
+            });
+          }
+          try { localStorage.setItem("lyne_my_wave_mode_v1", remoteMode); } catch {}
+          setMyWaveMode(remoteMode);
+        })
+        .catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
+    }
     let active = true;
     const mediaDevices = navigator.mediaDevices;
     const refreshOutputs = async () => {
@@ -125,7 +156,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
       />
       <SettingRow
         title="My Wave"
-        description={waveSyncError || (getSocialToken() ? "Saved to your LYNE account. The radio recommendation service still needs to consume this preference." : "Connect your LYNE social account in Settings → LYNE Social to sync this mode and use it for recommendations.")}
+        description={waveSyncError || (getSocialToken() ? "Applied to upcoming radio recommendations and synced to your LYNE account." : "Applied to upcoming radio recommendations on this device. Connect LYNE Social to sync this mode across devices.")}
         searchQuery={searchQuery}
         control={
           mounted ? (
@@ -137,6 +168,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
                   setMyWaveMode(value);
                   setWaveSyncError("");
                   try { localStorage.setItem("lyne_my_wave_mode_v1", value); } catch {}
+                  void playerEngine.refreshRadioRecommendations();
                   if (getSocialToken()) {
                     const toServer: Record<string, string> = { auto: "auto", familiar: "familiar_10", new: "new", balanced: "balanced", "your-pace": "your_pace", fresh: "fresh_70" };
                     void socialRequest("/v1/me/wave-preferences", { method: "PUT", body: JSON.stringify({ mode: toServer[value] || "auto" }) }).catch(() => setWaveSyncError("Could not sync My Wave. Reconnect your LYNE social account and try again."));

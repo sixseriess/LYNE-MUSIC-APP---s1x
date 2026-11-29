@@ -46,6 +46,7 @@ import { loadAmbientScript } from "@/shared/media/ambient";
 import { STREAMS_REFUSED_MESSAGE } from "@/shared/youtube";
 import { OFFLINE_UNAVAILABLE_MESSAGE } from "@/features/connectivity/store/offlineModeStore";
 import { noteYoutubeTrouble } from "@/features/connectivity/engine/offlineController";
+import { applyMyWaveMode } from "./myWave";
 
 const MAX_CONSECUTIVE_AUTO_SKIPS = 3;
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -625,9 +626,11 @@ class PlayerEngine {
     }
 
     try {
-      const response = await api.getRadio(track.id, { k: 20, wave_id: waveId });
+      const response = await api.getRadio(track.id, { k: 40, wave_id: waveId });
       if (mySession !== this.sessionId) return;
-      const additions = response.items
+      const recommendations = await applyMyWaveMode(response.items);
+      if (mySession !== this.sessionId) return;
+      const additions = recommendations
         .map(toClientTrack)
         .filter((item) => item.id !== track.id);
 
@@ -656,6 +659,48 @@ class PlayerEngine {
         "yellow",
         "radio",
         `radio fetch failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  public async refreshRadioRecommendations(): Promise<void> {
+    const initial = usePlayerStore.getState();
+    const currentTrack = initial.currentTrack;
+    const context = initial.playbackContext;
+    const session = this.sessionId;
+    if (!currentTrack || !isRadioContext(context) || isLocalTrackId(currentTrack.id)) return;
+
+    const playedQueue = initial.queue.slice(0, initial.currentIndex + 1);
+    const playedIds = new Set(playedQueue.map((track) => track.id));
+    const waveId = this.radioWaveId || newRadioWaveId();
+    this.radioWaveId = waveId;
+
+    try {
+      const response = await api.getRadio(currentTrack.id, {
+        history: [...playedIds].filter((id) => !isLocalTrackId(id)).slice(-20),
+        k: 40,
+        wave_id: waveId,
+      });
+      const recommendations = await applyMyWaveMode(response.items);
+      if (session !== this.sessionId) return;
+
+      const latest = usePlayerStore.getState();
+      if (latest.playbackContext !== context || latest.currentTrack?.id !== currentTrack.id) return;
+
+      const additions = recommendations
+        .map(toClientTrack)
+        .filter((track) => !playedIds.has(track.id));
+      this.originalUpcomingQueue = [...additions];
+      latest.setQueue([
+        ...playedQueue,
+        ...(latest.shuffle ? shuffleArray(additions) : additions),
+      ]);
+      this.preloadNextTrack(usePlayerStore.getState());
+    } catch (error) {
+      log(
+        "yellow",
+        "radio",
+        `My Wave refresh failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -1310,10 +1355,10 @@ class PlayerEngine {
     try {
       const response = await api.getRadio(seedTrackId, {
         history: historyIds.slice(-20),
-        k: 20,
+        k: 40,
         wave_id: waveId,
       });
-      items = response.items;
+      items = await applyMyWaveMode(response.items);
     } catch (error) {
       log(
         "yellow",

@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { SettingSection } from "../controls";
-import { disconnectSocialAccount, getSocialApiUrl, getSocialToken, setSocialApiUrl, socialAuth, socialRequest } from "@/shared/api/socialApi";
+import { disconnectSocialAccount, getSocialApiUrl, getSocialToken, setSocialApiUrl, socialAuth, socialMediaUrl, socialRequest } from "@/shared/api/socialApi";
 
 type Person = { id:string; username:string; avatar?:string; requestId?:string; createdAt?:string };
 type Pin = { targetType:"user"|"playlist"; targetId:string; position:number; pinnedUsername?:string };
 type Message = { id:string; senderId:string; senderUsername:string; body:string; createdAt:string };
+
+function PersonAvatar({ person }: { person: Person }) {
+  const src = socialMediaUrl(person.avatar);
+  return src ? (
+    <img src={src} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border-primary object-cover" />
+  ) : (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bg-elevated text-[11px] font-semibold text-text-secondary">
+      {(person.username || "L").slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
 
 export function SocialTab() {
   const [apiUrl,setApiUrl]=useState(getSocialApiUrl());
@@ -93,15 +104,15 @@ export function SocialTab() {
         <div className="rounded-[12px] border border-black/[0.08] p-4 dark:border-white/[0.08]">
           <div className="mb-3 text-[13px] font-semibold text-text-primary">Find friends</div>
           <input value={query} onChange={e=>void searchUsers(e.target.value)} placeholder="Search LYNE usernames…" className="h-9 w-full rounded-[8px] border border-black/10 bg-white/70 px-3 text-[12px] text-text-primary outline-none dark:border-white/10 dark:bg-white/[0.06]" />
-          {results.map(person=><div key={person.id} className="flex items-center justify-between border-b border-black/[0.05] py-2 text-[12px] dark:border-white/[0.06]"><span>{person.username}</span><span className="flex gap-3"><button onClick={()=>void requestFriend(person)} className="text-[11px] font-medium text-text-primary">Add friend</button><button onClick={()=>void savePins([...pins,{targetType:"user",targetId:person.id,position:pins.length}])} className="text-[11px] text-text-secondary">Pin</button></span></div>)}
+          {results.map(person=><div key={person.id} data-lyne-person-row className="flex items-center justify-between rounded-[10px] border-b border-black/[0.05] px-2 py-2 text-[12px] dark:border-white/[0.06]"><span className="flex min-w-0 items-center gap-2"><PersonAvatar person={person}/><span className="truncate">{person.username}</span></span><span className="flex gap-3"><button onClick={()=>void requestFriend(person)} className="text-[11px] font-medium text-text-primary">Add friend</button><button onClick={()=>void savePins([...pins,{targetType:"user",targetId:person.id,position:pins.length}])} className="text-[11px] text-text-secondary">Pin</button></span></div>)}
           <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div><div className="mb-1 text-[11px] font-semibold text-text-secondary">Incoming requests ({incoming.length})</div>{incoming.map(p=><div key={p.requestId} className="flex items-center justify-between gap-2 py-1 text-[11px]"><span>{p.username}</span><span className="flex gap-2"><button onClick={()=>void respond(p,"accept")}>Accept</button><button onClick={()=>void respond(p,"decline")}>Decline</button></span></div>)}</div>
-            <div><div className="mb-1 text-[11px] font-semibold text-text-secondary">Sent requests ({outgoing.length})</div>{outgoing.map(p=><div key={p.requestId} className="py-1 text-[11px]">{p.username}</div>)}</div>
+            <div><div className="mb-1 text-[11px] font-semibold text-text-secondary">Incoming requests ({incoming.length})</div>{incoming.map(p=><div key={p.requestId} data-lyne-person-row className="flex items-center justify-between gap-2 rounded-[9px] px-2 py-1.5 text-[11px]"><span className="flex min-w-0 items-center gap-2"><PersonAvatar person={p}/><span className="truncate">{p.username}</span></span><span className="flex gap-2"><button onClick={()=>void respond(p,"accept")}>Accept</button><button onClick={()=>void respond(p,"decline")}>Decline</button></span></div>)}</div>
+            <div><div className="mb-1 text-[11px] font-semibold text-text-secondary">Sent requests ({outgoing.length})</div>{outgoing.map(p=><div key={p.requestId} data-lyne-person-row className="flex items-center gap-2 rounded-[9px] px-2 py-1.5 text-[11px]"><PersonAvatar person={p}/><span>{p.username}</span></div>)}</div>
           </div>
         </div>
         <div className="rounded-[12px] border border-black/[0.08] p-4 dark:border-white/[0.08]">
           <div className="mb-2 text-[13px] font-semibold text-text-primary">Friends and messages</div>
-          {friends.length===0?<p className="text-[11px] text-text-tertiary">Your accepted friends will appear here.</p>:friends.map(p=><div key={p.id} className="flex items-center justify-between border-b border-black/[0.05] py-2 text-[12px] dark:border-white/[0.06]"><span>{p.username}</span><button onClick={()=>void openChat(p)} className="text-[11px] font-medium">Message</button></div>)}
+          {friends.length===0?<p className="text-[11px] text-text-tertiary">Your accepted friends will appear here.</p>:friends.map(p=><div key={p.id} data-lyne-person-row className="flex items-center justify-between rounded-[10px] border-b border-black/[0.05] px-2 py-2 text-[12px] dark:border-white/[0.06]"><span className="flex min-w-0 items-center gap-2"><PersonAvatar person={p}/><span className="truncate">{p.username}</span></span><button onClick={()=>void openChat(p)} className="text-[11px] font-medium">Message</button></div>)}
           {activeFriend&&<div className="mt-3 rounded-[9px] bg-black/[0.025] p-3 dark:bg-white/[0.035]"><div className="mb-2 text-[12px] font-semibold">{activeFriend.username}</div><div className="mb-3 flex max-h-[190px] flex-col gap-2 overflow-y-auto">{messages.map(m=><div key={m.id} className={m.senderUsername===account?"text-right":"text-left"}><span className="inline-block max-w-[85%] rounded-[9px] bg-white/80 px-3 py-2 text-[11px] dark:bg-white/[0.08]">{m.body}</span></div>)}</div><form onSubmit={sendMessage} className="flex gap-2"><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" className="h-9 min-w-0 flex-1 rounded-[8px] border border-black/10 bg-white/80 px-3 text-[12px] dark:border-white/10 dark:bg-white/[0.06]" /><button className="rounded-[8px] bg-text-primary px-3 text-[11px] font-semibold text-bg-canvas">Send</button></form></div>}
         </div>
         <div className="rounded-[12px] border border-black/[0.08] p-4 dark:border-white/[0.08]">
