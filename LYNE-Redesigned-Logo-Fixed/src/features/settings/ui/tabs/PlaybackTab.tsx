@@ -117,7 +117,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
       />
       <SettingRow
         title="My Wave"
-        description="Choose the discovery balance for your personal mix."
+        description="Saved on this PC for now. The current LYNE API does not expose a preference-sync endpoint yet, so this selection does not change server recommendations."
         searchQuery={searchQuery}
         control={
           mounted ? (
