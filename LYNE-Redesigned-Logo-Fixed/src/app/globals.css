@@ -766,7 +766,7 @@ body {
   background: linear-gradient(180deg, rgba(255,255,255,0.055), transparent 48%);
   z-index: 0;
 }
-[data-lyne-mini-player] > * {
+[data-lyne-mini-player] > :not([class*="absolute"]) {
   position: relative;
   z-index: 1;
 }
