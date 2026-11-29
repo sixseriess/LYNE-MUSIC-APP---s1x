@@ -768,6 +768,7 @@ body {
 }
 [data-lyne-mini-player] > * {
   position: relative;
+  z-index: 1;
 }
 [data-lyne-mini-player] > [class*="absolute"] {
   z-index: 20;
