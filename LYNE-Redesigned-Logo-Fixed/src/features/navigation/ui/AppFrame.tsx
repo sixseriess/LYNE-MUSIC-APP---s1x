@@ -1119,13 +1119,13 @@ export default function AppFrame({ children }: AppFrameProps) {
                             <div className={`shrink-0 overflow-y-auto px-3 py-2 ${isAllSearchFilter && searchResults.length > 0 ? "max-h-[168px] border-b border-border-primary/40" : "h-full"}`}>
                               {isAllSearchFilter && <p className="m-0 px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">People</p>}
                               {userResults.map((user) => (
-                                <div key={user.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-border-alpha-14 transition-colors">
+                                <div key={user.id} data-lyne-person-row className="flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 transition-colors">
                                   {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" /> : <div className="h-10 w-10 rounded-full bg-border-alpha-14 flex items-center justify-center text-text-secondary"><User2Fill size={18} /></div>}
                                   <div className="min-w-0 flex-1">
                                     <p className="m-0 truncate text-[13px] font-medium text-text-primary">{user.displayName || user.username || "LYNE user"}</p>
                                     <p className="m-0 truncate text-[12px] text-text-tertiary">@{user.username || "user"}{typeof user.followersCount === "number" ? ` · ${user.followersCount} followers` : ""}</p>
                                   </div>
-                                  <button type="button" disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3 py-1.5 text-[12px] text-text-primary hover:bg-border-alpha-14 disabled:opacity-50">{user.isFollowing ? "Following" : "Follow"}</button>
+                                  <button type="button" aria-label={`${user.isFollowing ? "Unfollow" : "Follow"} ${user.username || user.displayName || "user"}`} disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3.5 py-1.5 text-[12px] font-semibold text-text-primary transition-colors hover:bg-border-alpha-14 disabled:opacity-50">{userActionIds.includes(user.id) ? "..." : user.isFollowing ? "Following" : "Follow"}</button>
                                 </div>
                               ))}
                             </div>
