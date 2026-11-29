@@ -626,7 +626,7 @@ class PlayerEngine {
     }
 
     try {
-      const response = await api.getRadio(track.id, { k: 20, wave_id: waveId });
+      const response = await api.getRadio(track.id, { k: 40, wave_id: waveId });
       if (mySession !== this.sessionId) return;
       const recommendations = await applyMyWaveMode(response.items);
       if (mySession !== this.sessionId) return;
@@ -678,7 +678,7 @@ class PlayerEngine {
     try {
       const response = await api.getRadio(currentTrack.id, {
         history: [...playedIds].filter((id) => !isLocalTrackId(id)).slice(-20),
-        k: 20,
+        k: 40,
         wave_id: waveId,
       });
       const recommendations = await applyMyWaveMode(response.items);
@@ -1355,7 +1355,7 @@ class PlayerEngine {
     try {
       const response = await api.getRadio(seedTrackId, {
         history: historyIds.slice(-20),
-        k: 20,
+        k: 40,
         wave_id: waveId,
       });
       items = await applyMyWaveMode(response.items);
