@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeftLine, Music2Line, PlaylistLine, User2Line } from "@mingcute/react";
+import { ArrowLeftLine, Music2Fill, PlaylistFill, User2Fill } from "@mingcute/react";
 import { api } from "@/shared/api";
 import type { UserProfile } from "@/shared/contracts/users";
 import type { ApiUserPlaylist } from "@/shared/contracts/playlists";
@@ -69,7 +69,7 @@ export default function UserProfilePage() {
       <section className="relative overflow-hidden rounded-[22px] border border-border-primary/70 bg-bg-glass p-7 shadow-[0_20px_70px_rgba(0,0,0,0.12)] backdrop-blur-2xl">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_0%,color-mix(in_srgb,var(--accent-primary)_14%,transparent),transparent_58%)]" />
         <div className="relative flex flex-wrap items-center gap-5">
-          {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" className="h-24 w-24 shrink-0 rounded-full border border-white/10 object-cover shadow-xl" /> : <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-bg-elevated text-text-tertiary"><User2Line size={36} /></div>}
+          {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" className="h-24 w-24 shrink-0 rounded-full border border-white/10 object-cover shadow-xl" /> : <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-bg-elevated text-text-tertiary"><User2Fill size={36} /></div>}
           <div className="min-w-0 flex-1">
             <h1 className="m-0 truncate text-[27px] font-semibold tracking-tight text-text-primary">{displayName}</h1>
             <p className="mb-0 mt-1 text-[13px] text-text-tertiary">@{profile.username || "user"}</p>
@@ -89,7 +89,7 @@ export default function UserProfilePage() {
 
       <section className="mt-8">
         <div className="mb-4 flex items-center gap-2">
-          <PlaylistLine size={19} className="text-text-secondary" />
+          <PlaylistFill size={19} className="text-text-secondary" />
           <h2 className="m-0 text-[18px] font-semibold text-text-primary">Public playlists</h2>
         </div>
         {playlists.length ? (
@@ -97,7 +97,7 @@ export default function UserProfilePage() {
             {playlists.map((playlist) => (
               <article key={playlist.id} className="group rounded-[16px] border border-border-primary/70 bg-bg-glass p-3 backdrop-blur-xl transition-colors hover:border-accent-primary/30 hover:bg-bg-elevated">
                 <div className="relative mb-3 aspect-square overflow-hidden rounded-[11px] bg-bg-elevated">
-                  {playlist.coverUrls?.[0] ? <img src={playlist.coverUrls[0]} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full w-full items-center justify-center text-text-tertiary"><Music2Line size={36} /></div>}
+                  {playlist.coverUrls?.[0] ? <img src={playlist.coverUrls[0]} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" /> : <div className="flex h-full w-full items-center justify-center text-text-tertiary"><Music2Fill size={36} /></div>}
                 </div>
                 <h3 className="m-0 truncate text-[13px] font-semibold text-text-primary">{playlist.title}</h3>
                 <p className="mb-0 mt-1 text-[11px] text-text-tertiary">{playlist.trackCount ?? 0} tracks</p>
