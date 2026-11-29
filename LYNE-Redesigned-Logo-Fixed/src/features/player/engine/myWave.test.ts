@@ -34,7 +34,8 @@ describe("My Wave recommendation modes", () => {
 
   it("puts unheard tracks first in New mode", () => {
     const result = arrangeRadioTracks(tracks, "new", profile);
-    expect(result.slice(0, 14).map((track) => track.id)).toEqual(
+    expect(result).toHaveLength(14);
+    expect(result.map((track) => track.id)).toEqual(
       tracks.slice(10).map((track) => track.id),
     );
   });
