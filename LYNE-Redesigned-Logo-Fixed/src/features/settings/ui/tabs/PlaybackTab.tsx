@@ -1,6 +1,6 @@
 import { useState, useEffect, type ChangeEvent } from "react";
 import { useTranslation } from "@/languages";
-import { playerRuntime, usePlayerStore } from "@/features/player";
+import { playerEngine, playerRuntime, usePlayerStore } from "@/features/player";
 import { ToggleSwitch } from "@/shared/ui";
 import { Slider } from "@/shared/ui/Slider";
 import { SettingRow, SettingSection, SegmentedControl } from "../controls";
@@ -125,7 +125,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
       />
       <SettingRow
         title="My Wave"
-        description={waveSyncError || (getSocialToken() ? "Saved to your LYNE account. The radio recommendation service still needs to consume this preference." : "Connect your LYNE social account in Settings → LYNE Social to sync this mode and use it for recommendations.")}
+        description={waveSyncError || (getSocialToken() ? "Applied to upcoming radio recommendations and synced to your LYNE account." : "Applied to upcoming radio recommendations on this device. Connect LYNE Social to sync this mode across devices.")}
         searchQuery={searchQuery}
         control={
           mounted ? (
@@ -137,6 +137,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
                   setMyWaveMode(value);
                   setWaveSyncError("");
                   try { localStorage.setItem("lyne_my_wave_mode_v1", value); } catch {}
+                  void playerEngine.refreshRadioRecommendations();
                   if (getSocialToken()) {
                     const toServer: Record<string, string> = { auto: "auto", familiar: "familiar_10", new: "new", balanced: "balanced", "your-pace": "your_pace", fresh: "fresh_70" };
                     void socialRequest("/v1/me/wave-preferences", { method: "PUT", body: JSON.stringify({ mode: toServer[value] || "auto" }) }).catch(() => setWaveSyncError("Could not sync My Wave. Reconnect your LYNE social account and try again."));
