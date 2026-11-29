@@ -5,7 +5,7 @@ import { api } from "@/shared/api";
 import type { UserProfile } from "@/shared/contracts/users";
 import type { ApiUserPlaylist } from "@/shared/contracts/playlists";
 import { collectionPath, collectionPreviewState } from "@/features/collection/lib/collectionPreview";
-import { getSocialToken, socialRequest } from "@/shared/api/socialApi";
+import { socialRequest } from "@/shared/api/socialApi";
 
 export default function UserProfilePage() {
   const { username = "" } = useParams<{ username: string }>();
@@ -27,12 +27,10 @@ export default function UserProfilePage() {
     try {
       const user = await api.getUserProfile(username);
       setProfile(user);
-      if (getSocialToken()) {
-        try {
-          const pinData = await socialRequest<{pins:Array<{targetType:"user"|"playlist";targetId:string;position:number;pinnedUsername?:string}>}>(`/v1/social/profiles/${encodeURIComponent(username)}/pins`);
-          setSocialPins(pinData.pins);
-        } catch { setSocialPins([]); }
-      } else setSocialPins([]);
+      try {
+        const pinData = await socialRequest<{pins:Array<{targetType:"user"|"playlist";targetId:string;position:number;pinnedUsername?:string}>}>(`/v1/social/profiles/${encodeURIComponent(username)}/pins`);
+        setSocialPins(pinData.pins);
+      } catch { setSocialPins([]); }
       try {
         const collection = await api.getUserPlaylists(username);
         setPlaylists((collection?.items ?? []).filter((item) => item.isPublic));
