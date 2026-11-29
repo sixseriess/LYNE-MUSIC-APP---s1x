@@ -19,12 +19,14 @@ export default function UserProfilePage() {
     setLoading(true);
     setError(null);
     try {
-      const [user, collection] = await Promise.all([
-        api.getUserProfile(decodeURIComponent(username)),
-        api.getUserPlaylists(decodeURIComponent(username)),
-      ]);
+      const user = await api.getUserProfile(decodeURIComponent(username));
       setProfile(user);
-      setPlaylists((collection?.items ?? []).filter((item) => item.isPublic));
+      try {
+        const collection = await api.getUserPlaylists(decodeURIComponent(username));
+        setPlaylists((collection?.items ?? []).filter((item) => item.isPublic));
+      } catch {
+        setPlaylists([]);
+      }
     } catch {
       setError("This profile couldn't be loaded right now.");
       setProfile(null);
