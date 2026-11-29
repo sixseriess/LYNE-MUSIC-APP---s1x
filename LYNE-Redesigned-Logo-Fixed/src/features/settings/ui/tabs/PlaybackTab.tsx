@@ -11,6 +11,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   const [audioOutputs, setAudioOutputs] = useState<Array<{ deviceId: string; label: string }>>([{ deviceId: "default", label: "System default" }]);
   const [outputSupported, setOutputSupported] = useState(false);
   const [outputError, setOutputError] = useState("");
+  const [myWaveMode, setMyWaveMode] = useState("auto");
   const volume = usePlayerStore((state) => state.volume);
   const setVolume = usePlayerStore((state) => state.setVolume);
   const audioQuality = usePlayerStore((state) => state.audioQuality);
@@ -30,6 +31,10 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
 
   useEffect(() => {
     setMounted(true);
+    try {
+      const savedWaveMode = localStorage.getItem("lyne_my_wave_mode_v1");
+      if (savedWaveMode && ["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(savedWaveMode)) setMyWaveMode(savedWaveMode);
+    } catch {}
     let active = true;
     const mediaDevices = navigator.mediaDevices;
     const refreshOutputs = async () => {
@@ -108,6 +113,33 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
               formatValue={(value) => `${(value / 100).toFixed(2)}×`}
             />
           </div>
+        }
+      />
+      <SettingRow
+        title="My Wave"
+        description="Choose the discovery balance for your personal mix."
+        searchQuery={searchQuery}
+        control={
+          mounted ? (
+            <div className="w-[270px]">
+              <SegmentedControl
+                ariaLabel="My Wave discovery mode"
+                value={myWaveMode}
+                onChange={(value) => {
+                  setMyWaveMode(value);
+                  try { localStorage.setItem("lyne_my_wave_mode_v1", value); } catch {}
+                }}
+                options={[
+                  { value: "auto", label: "Auto" },
+                  { value: "familiar", label: "Familiar 10%" },
+                  { value: "new", label: "New" },
+                  { value: "balanced", label: "Balanced" },
+                  { value: "your-pace", label: "Your Pace" },
+                  { value: "fresh", label: "Fresh 70%" },
+                ]}
+              />
+            </div>
+          ) : <span />
         }
       />
       <SettingRow
