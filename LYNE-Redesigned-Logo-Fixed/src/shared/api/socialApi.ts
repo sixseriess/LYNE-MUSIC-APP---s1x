@@ -16,7 +16,7 @@ export function setSocialApiUrl(value: string) {
 }
 export function socialMediaUrl(path?: string) {
   if (!path) return "";
-  if (/^https?:\\/\\//i.test(path)) return path;
+  if (/^https?:\/\//i.test(path)) return path;
   const base = getSocialApiUrl();
   return base ? base + (path.startsWith("/") ? path : "/" + path) : "";
 }
