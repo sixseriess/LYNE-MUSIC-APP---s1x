@@ -126,7 +126,8 @@ export function arrangeRadioTracks(
   mode: MyWaveMode,
   profile: FamiliarityProfile = EMPTY_PROFILE,
 ): ApiRadioTrack[] {
-  if (mode === "auto" || items.length === 0) return items;
+  if (items.length === 0) return items;
+  if (mode === "auto") return items.slice(0, 20);
 
   const ranked = items.map((track, index) => ({
     track,
@@ -187,7 +188,8 @@ export function arrangeRadioTracks(
 
 export async function applyMyWaveMode(items: ApiRadioTrack[]): Promise<ApiRadioTrack[]> {
   const mode = getMyWaveMode();
-  if (mode === "auto" || items.length < 2) return items;
+  if (mode === "auto") return items.slice(0, 20);
+  if (items.length < 2) return items;
   const profile = await getFamiliarityProfile();
   return arrangeRadioTracks(items, mode, profile);
 }
