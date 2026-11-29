@@ -1821,6 +1821,37 @@ class PlayerEngine {
           break;
         }
       }
+
+      // If the streaming providers return no match, try the dedicated metadata
+      // search endpoint before declaring the track lyric-less.
+      if (!bestCandidate && token === this.lyricsLoadToken && !controller.signal.aborted) {
+        const fallback = await api.searchLyrics(lyricsHint(track), controller.signal);
+        const candidate = fallback?.candidate;
+        if (candidate && shouldCacheLyricsCandidate(candidate)) {
+          const providerOptions = [{
+            provider: candidate.provider,
+            syncLevel: candidate.syncLevel,
+            quality: candidate.quality.total,
+            candidate,
+          }];
+          this.showLyricsCandidate(trackId, candidate, providerOptions);
+          lyricsCache.set(trackId, candidate, providerOptions);
+          void linerDb.putLyrics({
+            trackId,
+            syncLevel: candidate.syncLevel,
+            quality: candidate.quality.total,
+            activeProvider: candidate.provider,
+            availableProviders: providerOptions,
+            rawLyrics: candidate.lyrics.content,
+            rawFormat: candidate.lyrics.format,
+            candidate,
+            lastCheckedAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+          bestCandidate = candidate;
+          log("green", "lyrics", `fallback search found lyrics via ${candidate.provider}`);
+        }
+      }
     } catch (error) {
       if (token !== this.lyricsLoadToken || controller.signal.aborted) return;
       log(
