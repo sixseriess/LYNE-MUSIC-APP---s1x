@@ -716,3 +716,77 @@ body {
     transition: none !important;
   }
 }
+
+
+/* Final LYNE desktop finish: clearer navigation states and a single frosted player dock. */
+.app-shell-enter aside nav a,
+.app-shell-enter aside nav button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.app-shell-enter aside nav a:hover,
+.app-shell-enter aside nav button:hover {
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+}
+.app-shell-enter aside a[aria-current="page"]::before,
+.app-shell-enter aside button[aria-pressed="true"]::before {
+  inset: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-primary) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 23%, transparent);
+}
+.app-shell-enter aside a[aria-current="page"] svg,
+.app-shell-enter aside button[aria-pressed="true"] svg {
+  color: var(--accent-primary) !important;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-primary) 24%, transparent));
+}
+.app-shell-enter main {
+  background: color-mix(in srgb, var(--bg-primary) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-primary) 65%, transparent);
+}
+[data-lyne-mini-player] {
+  position: relative;
+  border: 1px solid var(--lyne-glass-border);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 5%, transparent), transparent 42%),
+    var(--lyne-glass-fill);
+  box-shadow: var(--lyne-glass-shadow), inset 0 1px rgba(255,255,255,0.07);
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+}
+[data-lyne-mini-player]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.055), transparent 48%);
+  z-index: 0;
+}
+[data-lyne-mini-player] > * {
+  position: relative;
+}
+[data-lyne-mini-player] > [class*="absolute"] {
+  z-index: 20;
+}
+:root[data-theme="light"] .app-shell-enter main,
+:root.light .app-shell-enter main {
+  background: color-mix(in srgb, #ffffff 36%, transparent);
+}
+:root[data-theme="light"] [data-lyne-mini-player],
+:root.light [data-lyne-mini-player] {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 8%, transparent), transparent 42%),
+    rgba(255,255,255,0.78);
+  border-color: rgba(24,24,27,0.09);
+  box-shadow: 0 14px 42px rgba(20,20,24,0.09), inset 0 1px rgba(255,255,255,0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell-enter aside nav a,
+  .app-shell-enter aside nav button {
+    transition: none !important;
+  }
+}
