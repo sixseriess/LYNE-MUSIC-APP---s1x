@@ -408,7 +408,7 @@ export default function AppFrame({ children }: AppFrameProps) {
 
   useEffect(() => {
     const query = searchQuery.trim();
-    if (!searchOpen || !isUserSearchFilter || query.length < 2) {
+    if (!searchOpen || (!isUserSearchFilter && !isAllSearchFilter) || query.length < 2) {
       setUserResults([]);
       setUsersLoading(false);
       return;
@@ -422,7 +422,7 @@ export default function AppFrame({ children }: AppFrameProps) {
         .finally(() => { if (!cancelled) setUsersLoading(false); });
     }, 250);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [searchOpen, isUserSearchFilter, searchQuery]);
+  }, [searchOpen, isUserSearchFilter, isAllSearchFilter, searchQuery]);
 
   const handleFollowSearchUser = useCallback(async (user: any) => {
     if (!user?.id || userActionIds.includes(user.id)) return;
@@ -552,7 +552,7 @@ export default function AppFrame({ children }: AppFrameProps) {
   const searchLoading = isUserSearchFilter
     ? usersLoading
     : isAllSearchFilter
-    ? allLoading
+    ? (allLoading || usersLoading)
     : isTrackSearchFilter
       ? trackLoading
       : isArtistSearchFilter
@@ -564,7 +564,7 @@ export default function AppFrame({ children }: AppFrameProps) {
   const searchHasLoaded = isUserSearchFilter
     ? !usersLoading
     : isAllSearchFilter
-    ? allHasLoaded
+    ? (allHasLoaded && !usersLoading)
     : isTrackSearchFilter
       ? trackHasLoaded
       : isArtistSearchFilter
@@ -577,7 +577,7 @@ export default function AppFrame({ children }: AppFrameProps) {
     searchQuery.trim().length >= 2 &&
     !searchLoading &&
     searchHasLoaded &&
-    (isUserSearchFilter ? userResults.length === 0 : searchResults.length === 0);
+    (isUserSearchFilter ? userResults.length === 0 : isAllSearchFilter ? searchResults.length === 0 && userResults.length === 0 : searchResults.length === 0);
 
   const runSearchNow = () => {
     if (isAllSearchFilter) {
@@ -1107,24 +1107,44 @@ export default function AppFrame({ children }: AppFrameProps) {
                             {t("common.try_another_search")}
                           </p>
                         </motion.div>
-                      ) : isUserSearchFilter && userResults.length > 0 ? (
+                      ) : (isUserSearchFilter || isAllSearchFilter) && (userResults.length > 0 || (isAllSearchFilter && searchResults.length > 0)) ? (
                         <motion.div
-                          key="search-user-results"
+                          key={`search-combined-results-${activeFilter}`}
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          className="h-full w-full overflow-y-auto px-3 py-2"
+                          className="flex h-full min-h-0 w-full flex-col overflow-hidden"
                         >
-                          {userResults.map((user) => (
-                            <div key={user.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-border-alpha-14 transition-colors">
-                              {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" /> : <div className="h-10 w-10 rounded-full bg-border-alpha-14 flex items-center justify-center text-text-secondary"><User2Fill size={18} /></div>}
-                              <div className="min-w-0 flex-1">
-                                <p className="m-0 truncate text-[13px] font-medium text-text-primary">{user.displayName || user.username || "LYNE user"}</p>
-                                <p className="m-0 truncate text-[12px] text-text-tertiary">@{user.username || "user"}{typeof user.followersCount === "number" ? ` · ${user.followersCount} followers` : ""}</p>
-                              </div>
-                              <button type="button" disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3 py-1.5 text-[12px] text-text-primary hover:bg-border-alpha-14 disabled:opacity-50">{user.isFollowing ? "Following" : "Follow"}</button>
+                          {userResults.length > 0 && (
+                            <div className={`shrink-0 overflow-y-auto px-3 py-2 ${isAllSearchFilter && searchResults.length > 0 ? "max-h-[168px] border-b border-border-primary/40" : "h-full"}`}>
+                              {isAllSearchFilter && <p className="m-0 px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">People</p>}
+                              {userResults.map((user) => (
+                                <div key={user.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-border-alpha-14 transition-colors">
+                                  {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" /> : <div className="h-10 w-10 rounded-full bg-border-alpha-14 flex items-center justify-center text-text-secondary"><User2Fill size={18} /></div>}
+                                  <div className="min-w-0 flex-1">
+                                    <p className="m-0 truncate text-[13px] font-medium text-text-primary">{user.displayName || user.username || "LYNE user"}</p>
+                                    <p className="m-0 truncate text-[12px] text-text-tertiary">@{user.username || "user"}{typeof user.followersCount === "number" ? ` · ${user.followersCount} followers` : ""}</p>
+                                  </div>
+                                  <button type="button" disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3 py-1.5 text-[12px] text-text-primary hover:bg-border-alpha-14 disabled:opacity-50">{user.isFollowing ? "Following" : "Follow"}</button>
+                                </div>
+                              ))}
                             </div>
-                          ))}
+                          )}
+                          {isAllSearchFilter && searchResults.length > 0 && (
+                            <div className="min-h-0 flex-1">
+                              <SearchResultsList
+                                items={searchResults}
+                                isArtistSearchFilter={isArtistSearchFilter}
+                                isPlaylistSearchFilter={isPlaylistSearchFilter}
+                                onPlayFromSearch={handlePlayFromSearch}
+                                onNavigateItem={handleNavigateItem}
+                                onScroll={updateSearchMask}
+                                scrollRef={searchScrollRef}
+                                maskStyle={{ WebkitMaskImage: searchScrollMask, maskImage: searchScrollMask }}
+                                partialWarning={partialWarning}
+                              />
+                            </div>
+                          )}
                         </motion.div>
                       ) : searchResults.length > 0 ? (
                         <motion.div
