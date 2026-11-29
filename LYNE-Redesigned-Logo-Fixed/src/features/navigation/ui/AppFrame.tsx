@@ -316,7 +316,8 @@ export default function AppFrame({ children }: AppFrameProps) {
     pathname === "/library/local" ||
     pathname === "/library/cached" ||
     pathname === "/library/saved" ||
-    pathname === "/collection";
+    pathname === "/collection" ||
+    pathname.startsWith("/user/");
   const handleEscapeFallback = useCallback(() => {
     if (queuePopupOpen || searchOpen || isFullscreenPlayer) return false;
     if (!isBackNavigableRoute) return false;
