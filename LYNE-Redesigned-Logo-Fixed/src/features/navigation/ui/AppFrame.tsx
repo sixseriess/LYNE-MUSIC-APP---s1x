@@ -1125,6 +1125,7 @@ export default function AppFrame({ children }: AppFrameProps) {
                                     <p className="m-0 truncate text-[13px] font-medium text-text-primary">{user.displayName || user.username || "LYNE user"}</p>
                                     <p className="m-0 truncate text-[12px] text-text-tertiary">@{user.username || "user"}{typeof user.followersCount === "number" ? ` · ${user.followersCount} followers` : ""}</p>
                                   </div>
+                                  <button type="button" onClick={() => { closeSearch(); navigate(`/user/${encodeURIComponent(user.username || user.id)}`); }} className="shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-text-secondary transition-colors hover:text-text-primary">View</button>
                                   <button type="button" aria-label={`${user.isFollowing ? "Unfollow" : "Follow"} ${user.username || user.displayName || "user"}`} disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3.5 py-1.5 text-[12px] font-semibold text-text-primary transition-colors hover:bg-border-alpha-14 disabled:opacity-50">{userActionIds.includes(user.id) ? "..." : user.isFollowing ? "Following" : "Follow"}</button>
                                 </div>
                               ))}
