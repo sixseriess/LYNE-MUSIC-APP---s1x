@@ -68,11 +68,12 @@ async function loadFamiliarityProfile(): Promise<FamiliarityProfile> {
     historyResult.value.items.forEach((entry, index) => {
       const track = entry.track;
       if (!track?.id) return;
+      const countsAsFamiliar =
+        entry.completed || entry.playedDurationMs >= 30_000 || entry.completionRate >= 0.5;
+      if (!countsAsFamiliar) return;
       profile.playedTrackIds.add(track.id);
       profile.recentTrackOrder.set(track.id, index);
-      if (entry.playedDurationMs >= 30_000 || entry.completionRate >= 0.5) {
-        familiarById.set(track.id, track);
-      }
+      familiarById.set(track.id, track);
       for (const artist of track.artists ?? []) {
         if (artist.id) profile.artistPlayCounts.set(
           artist.id,
