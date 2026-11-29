@@ -19,10 +19,10 @@ export default function UserProfilePage() {
     setLoading(true);
     setError(null);
     try {
-      const user = await api.getUserProfile(decodeURIComponent(username));
+      const user = await api.getUserProfile(username);
       setProfile(user);
       try {
-        const collection = await api.getUserPlaylists(decodeURIComponent(username));
+        const collection = await api.getUserPlaylists(username);
         setPlaylists((collection?.items ?? []).filter((item) => item.isPublic));
       } catch {
         setPlaylists([]);
