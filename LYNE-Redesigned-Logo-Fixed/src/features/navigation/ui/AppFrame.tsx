@@ -41,7 +41,7 @@ import {
   useSearchAlbums,
   useSearchPlaylists,
 } from "@/features/search/hooks";
-import { mediaUrl, toClientTrack, toMaxQualityAvatarUrl } from "@/shared/api";
+import { api, mediaUrl, toClientTrack, toMaxQualityAvatarUrl } from "@/shared/api";
 import {
   FullscreenPlayer,
   playerEngine,
@@ -242,13 +242,14 @@ export default function AppFrame({ children }: AppFrameProps) {
   const searchScrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  type SearchFilterKey = "all" | "tracks" | "artists" | "albums" | "playlists";
+  type SearchFilterKey = "all" | "tracks" | "artists" | "albums" | "playlists" | "users";
   const filterKeys: SearchFilterKey[] = [
     "all",
     "tracks",
     "artists",
     "albums",
     "playlists",
+    "users",
   ];
   const filterLabels: Record<SearchFilterKey, string> = {
     all: t("common.all"),
@@ -256,14 +257,19 @@ export default function AppFrame({ children }: AppFrameProps) {
     artists: t("common.artists"),
     albums: t("common.albums"),
     playlists: t("common.playlists"),
+    users: "Users",
   };
 
   const [activeFilter, setActiveFilter] = useState<SearchFilterKey>("all");
+  const [userResults, setUserResults] = useState<any[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userActionIds, setUserActionIds] = useState<string[]>([]);
   const isAllSearchFilter = activeFilter === "all";
   const isTrackSearchFilter = activeFilter === "tracks";
   const isArtistSearchFilter = activeFilter === "artists";
   const isAlbumSearchFilter = activeFilter === "albums";
   const isPlaylistSearchFilter = activeFilter === "playlists";
+  const isUserSearchFilter = activeFilter === "users";
   const hasSearchQuery = searchQuery.trim().length > 0;
   const isFullscreenRoute = pathname === "/player";
   const isFullscreenPlayer = isFullscreenRoute || fullscreenPlayerOpen;
@@ -400,6 +406,39 @@ export default function AppFrame({ children }: AppFrameProps) {
     debounceMs: 320,
   });
 
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!searchOpen || !isUserSearchFilter || query.length < 2) {
+      setUserResults([]);
+      setUsersLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setUsersLoading(true);
+      api.searchUsers(query)
+        .then((users) => { if (!cancelled) setUserResults(users ?? []); })
+        .catch(() => { if (!cancelled) setUserResults([]); })
+        .finally(() => { if (!cancelled) setUsersLoading(false); });
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [searchOpen, isUserSearchFilter, searchQuery]);
+
+  const handleFollowSearchUser = useCallback(async (user: any) => {
+    if (!user?.id || userActionIds.includes(user.id)) return;
+    setUserActionIds((ids) => [...ids, user.id]);
+    try {
+      if (user.isFollowing) {
+        await api.unfollowUser(user.username || user.id);
+        setUserResults((users) => users.map((item) => item.id === user.id ? { ...item, isFollowing: false, followersCount: Math.max(0, (item.followersCount ?? 1) - 1) } : item));
+      } else {
+        await api.followUser(user.username || user.id);
+        setUserResults((users) => users.map((item) => item.id === user.id ? { ...item, isFollowing: true, followersCount: (item.followersCount ?? 0) + 1 } : item));
+      }
+    } catch { /* Keep the current state if the request fails. */ }
+    finally { setUserActionIds((ids) => ids.filter((id) => id !== user.id)); }
+  }, [userActionIds]);
+
   const searchResults = useMemo(() => {
     if (isAllSearchFilter) {
       return allResults.map((item: any) => {
@@ -510,7 +549,9 @@ export default function AppFrame({ children }: AppFrameProps) {
     playlistResults,
   ]);
 
-  const searchLoading = isAllSearchFilter
+  const searchLoading = isUserSearchFilter
+    ? usersLoading
+    : isAllSearchFilter
     ? allLoading
     : isTrackSearchFilter
       ? trackLoading
@@ -520,7 +561,9 @@ export default function AppFrame({ children }: AppFrameProps) {
           ? albumLoading
           : playlistLoading;
 
-  const searchHasLoaded = isAllSearchFilter
+  const searchHasLoaded = isUserSearchFilter
+    ? !usersLoading
+    : isAllSearchFilter
     ? allHasLoaded
     : isTrackSearchFilter
       ? trackHasLoaded
@@ -534,7 +577,7 @@ export default function AppFrame({ children }: AppFrameProps) {
     searchQuery.trim().length >= 2 &&
     !searchLoading &&
     searchHasLoaded &&
-    searchResults.length === 0;
+    (isUserSearchFilter ? userResults.length === 0 : searchResults.length === 0);
 
   const runSearchNow = () => {
     if (isAllSearchFilter) {
@@ -545,6 +588,10 @@ export default function AppFrame({ children }: AppFrameProps) {
     if (isArtistSearchFilter) runArtistSearchNow();
     if (isAlbumSearchFilter) runAlbumSearchNow();
     if (isPlaylistSearchFilter) runPlaylistSearchNow();
+    if (isUserSearchFilter) {
+      const query = searchQuery.trim();
+      if (query.length >= 2) api.searchUsers(query).then(setUserResults).catch(() => setUserResults([]));
+    }
   };
 
   useEffect(() => {
@@ -1003,6 +1050,7 @@ export default function AppFrame({ children }: AppFrameProps) {
                       else if (key === "artists") Icon = User2Fill;
                       else if (key === "albums") Icon = AlbumFill;
                       else if (key === "playlists") Icon = PlaylistFill;
+                      else if (key === "users") Icon = User2Fill;
 
                       return (
                         <button
@@ -1058,6 +1106,25 @@ export default function AppFrame({ children }: AppFrameProps) {
                           <p className="m-0 text-[12px] text-text-tertiary">
                             {t("common.try_another_search")}
                           </p>
+                        </motion.div>
+                      ) : isUserSearchFilter && userResults.length > 0 ? (
+                        <motion.div
+                          key="search-user-results"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="h-full w-full overflow-y-auto px-3 py-2"
+                        >
+                          {userResults.map((user) => (
+                            <div key={user.id} className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-border-alpha-14 transition-colors">
+                              {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover shrink-0" /> : <div className="h-10 w-10 rounded-full bg-border-alpha-14 flex items-center justify-center text-text-secondary"><User2Fill size={18} /></div>}
+                              <div className="min-w-0 flex-1">
+                                <p className="m-0 truncate text-[13px] font-medium text-text-primary">{user.displayName || user.username || "LYNE user"}</p>
+                                <p className="m-0 truncate text-[12px] text-text-tertiary">@{user.username || "user"}{typeof user.followersCount === "number" ? ` · ${user.followersCount} followers` : ""}</p>
+                              </div>
+                              <button type="button" disabled={userActionIds.includes(user.id)} onClick={() => void handleFollowSearchUser(user)} className="shrink-0 rounded-full border border-border-primary/60 px-3 py-1.5 text-[12px] text-text-primary hover:bg-border-alpha-14 disabled:opacity-50">{user.isFollowing ? "Following" : "Follow"}</button>
+                            </div>
+                          ))}
                         </motion.div>
                       ) : searchResults.length > 0 ? (
                         <motion.div
