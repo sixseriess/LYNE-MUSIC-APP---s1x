@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { api } from "@/shared/api";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
@@ -22,7 +22,7 @@ export function ProfileTab() {
   const [socialLoading, setSocialLoading] = useState(false);
   const [socialError, setSocialError] = useState<string | null>(null);
 
-  const refreshSocialLists = async () => {
+  const refreshSocialLists = useCallback(async () => {
     if (!accountId) return;
     setSocialLoading(true);
     setSocialError(null);
@@ -39,11 +39,11 @@ export function ProfileTab() {
     } finally {
       setSocialLoading(false);
     }
-  };
+  }, [accountId, user?.username]);
 
   useEffect(() => {
     void refreshSocialLists();
-  }, [accountId]);
+  }, [refreshSocialLists]);
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
