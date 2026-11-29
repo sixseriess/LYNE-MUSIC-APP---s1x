@@ -4,6 +4,7 @@ import { playerRuntime, usePlayerStore } from "@/features/player";
 import { ToggleSwitch } from "@/shared/ui";
 import { Slider } from "@/shared/ui/Slider";
 import { SettingRow, SettingSection, SegmentedControl } from "../controls";
+import { getSocialToken, socialRequest } from "@/shared/api/socialApi";
 
 export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   const { t } = useTranslation();
@@ -12,6 +13,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
   const [outputSupported, setOutputSupported] = useState(false);
   const [outputError, setOutputError] = useState("");
   const [myWaveMode, setMyWaveMode] = useState("auto");
+  const [waveSyncError, setWaveSyncError] = useState("");
   const volume = usePlayerStore((state) => state.volume);
   const setVolume = usePlayerStore((state) => state.setVolume);
   const audioQuality = usePlayerStore((state) => state.audioQuality);
@@ -31,6 +33,12 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
 
   useEffect(() => {
     setMounted(true);
+    if (getSocialToken()) {
+      void socialRequest<{ mode: string }>("/v1/me/wave-preferences").then(({ mode }) => {
+        const fromServer: Record<string, string> = { auto: "auto", familiar_10: "familiar", new: "new", balanced: "balanced", your_pace: "your-pace", fresh_70: "fresh" };
+        setMyWaveMode(fromServer[mode] || "auto");
+      }).catch(() => setWaveSyncError("Could not load your synced My Wave setting."));
+    }
     try {
       const savedWaveMode = localStorage.getItem("lyne_my_wave_mode_v1");
       if (savedWaveMode && ["auto", "familiar", "new", "balanced", "your-pace", "fresh"].includes(savedWaveMode)) setMyWaveMode(savedWaveMode);
@@ -117,7 +125,7 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
       />
       <SettingRow
         title="My Wave"
-        description="Saved on this PC for now. The current LYNE API does not expose a preference-sync endpoint yet, so this selection does not change server recommendations."
+        description={waveSyncError || (getSocialToken() ? "Saved to your LYNE account. The radio recommendation service still needs to consume this preference." : "Connect your LYNE social account in Settings → LYNE Social to sync this mode and use it for recommendations.")}
         searchQuery={searchQuery}
         control={
           mounted ? (
@@ -127,7 +135,12 @@ export function PlaybackTab({ searchQuery }: { searchQuery?: string }) {
                 value={myWaveMode}
                 onChange={(value) => {
                   setMyWaveMode(value);
+                  setWaveSyncError("");
                   try { localStorage.setItem("lyne_my_wave_mode_v1", value); } catch {}
+                  if (getSocialToken()) {
+                    const toServer: Record<string, string> = { auto: "auto", familiar: "familiar_10", new: "new", balanced: "balanced", "your-pace": "your_pace", fresh: "fresh_70" };
+                    void socialRequest("/v1/me/wave-preferences", { method: "PUT", body: JSON.stringify({ mode: toServer[value] || "auto" }) }).catch(() => setWaveSyncError("Could not sync My Wave. Reconnect your LYNE social account and try again."));
+                  }
                 }}
                 options={[
                   { value: "auto", label: "Auto" },

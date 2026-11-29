@@ -30,11 +30,13 @@ import {
   YoutubeTab,
   ListeningStatsTab,
   ProfileTab,
+  SocialTab,
 } from "./tabs";
 import { SettingsSidebar, type SettingsNavIconProps } from "./SettingsSidebar";
 
 type TabId =
   | "Profile"
+  | "Social"
   | "Playback"
   | "Listening"
   | "Shortcuts"
@@ -47,6 +49,7 @@ type TabId =
 
 const TAB_ICONS: Record<TabId, React.ComponentType<SettingsNavIconProps>> = {
   Profile: InfoCircle,
+  Social: InfoCircle,
   Playback: Play,
   Listening: MusicLine,
   Shortcuts: KeyboardFill,
@@ -64,11 +67,12 @@ const TAB_GROUPS: { labelKey: TabGroupKey; ids: TabId[] }[] = [
   { labelKey: "player", ids: ["Playback", "Listening", "Shortcuts"] },
   { labelKey: "interface", ids: ["Appearance", "Overlay"] },
   { labelKey: "integrations", ids: ["Youtube", "Discord"] },
-  { labelKey: "application", ids: ["Profile", "Storage", "About"] },
+  { labelKey: "application", ids: ["Profile", "Social", "Storage", "About"] },
 ];
 
 const SETTING_ITEMS: { tabId: TabId; titleKey: string; descKey?: string }[] = [
   { tabId: "Profile", titleKey: "Profile", descKey: "Change your LYNE account picture" },
+  { tabId: "Social", titleKey: "LYNE Social", descKey: "Friends, direct messages and profile pins" },
   { tabId: "Listening", titleKey: "Total Minutes Listened", descKey: "Track your music listening time in LYNE" },
   // Playback
   { tabId: "Playback", titleKey: "Master volume", descKey: "Set the overall playback volume" },
@@ -267,6 +271,7 @@ export default function SettingsModal() {
 
   const tabLabels: Record<TabId, string> = {
     Profile: "Profile",
+    Social: "LYNE Social",
     Playback: t("settings.tabs.playback"),
     Listening: "Total Minutes Listened",
     Shortcuts: t("settings.tabs.shortcuts") || "Shortcuts",
@@ -280,6 +285,7 @@ export default function SettingsModal() {
 
   const tabDescriptions: Record<TabId, string> = {
     Profile: "Customize the picture shown on your LYNE account.",
+    Social: "Connect your LYNE social account for friends, messages and profile pins.",
     Playback: t("settings.playback.description"),
     Listening: "See how long you have listened to music on LYNE.",
     Shortcuts:
@@ -306,6 +312,7 @@ export default function SettingsModal() {
 
     const TAB_LABEL_KEYS: Record<TabId, string> = {
       Profile: "Profile",
+      Social: "LYNE Social",
       Playback: "settings.tabs.playback",
       Listening: "Total Minutes Listened",
       Shortcuts: "settings.tabs.shortcuts",
@@ -319,6 +326,7 @@ export default function SettingsModal() {
 
     const TAB_DESC_KEYS: Record<TabId, string> = {
       Profile: "Change your LYNE account picture",
+      Social: "Friends, direct messages and profile pins",
       Playback: "settings.playback.description",
       Listening: "Track your music listening time in LYNE",
       Shortcuts: "settings.shortcuts.description",
@@ -434,6 +442,7 @@ export default function SettingsModal() {
               className="flex-1 flex flex-col"
             >
               {activeTab === "Profile" && <ProfileTab />}
+              {activeTab === "Social" && <SocialTab />}
               {activeTab === "Playback" && (
                 <PlaybackTab searchQuery={searchQuery} />
               )}
