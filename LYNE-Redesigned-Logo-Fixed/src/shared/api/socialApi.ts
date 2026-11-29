@@ -14,6 +14,13 @@ export function setSocialApiUrl(value: string) {
   if (!/^https:\/\//i.test(clean)) throw new Error("Use the HTTPS URL of the LYNE API Worker.");
   localStorage.setItem(URL_KEY, clean);
 }
+export function socialMediaUrl(path?: string) {
+  if (!path) return "";
+  if (/^https?:\\/\\//i.test(path)) return path;
+  const base = getSocialApiUrl();
+  return base ? base + (path.startsWith("/") ? path : "/" + path) : "";
+}
+
 export function getSocialToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
 }
