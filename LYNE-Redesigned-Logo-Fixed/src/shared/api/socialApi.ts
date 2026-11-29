@@ -1,6 +1,6 @@
 const TOKEN_KEY = "lyne_social_access_token_v1";
 const URL_KEY = "lyne_social_api_url_v1";
-const configuredUrl = (import.meta.env.VITE_SOCIAL_API_URL as string | undefined)?.trim().replace(/\/+$/, "") || "";
+const configuredUrl = (import.meta.env.VITE_SOCIAL_API_URL as string | undefined)?.trim().replace(/\/+$/, "") || "https://lyne-api.nealeadam10.workers.dev";
 
 export function getSocialApiUrl() {
   if (typeof localStorage !== "undefined") {
