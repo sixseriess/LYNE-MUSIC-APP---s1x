@@ -86,3 +86,9 @@ The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID
 - Added a LYNE-native library rail to the refreshed sidebar for Liked Songs, Cached Songs, Local Files, owned playlists, and saved playlists. It reads existing LYNE library/cache/local-file stores and uses existing collection routes; it does not create or migrate library records.
 - Added a signed-in avatar shortcut to the existing `/user/:username` profile page. That page continues to use LYNE's current user-profile API and profile-pin endpoint rather than replacing them with upstream profile storage.
 - Build validation caught an incorrect barrel import for `useLikesCover`; corrected it to the hook's actual module path. The corrected branch head is being rebuilt.
+
+- Added the sidebar library rail for Liked Songs, Cached Songs, Local Files, owned playlists, and saved playlists. It reads LYNE's existing library/cache/local-file stores and routes; it does not migrate or rewrite library records.
+- Added a signed-in avatar shortcut to the existing `/user/:username` profile page, preserving its current profile-pin and follow/follower behavior.
+- Added the 2.2 theme token aliases for fill/surface colors, control/item/panel radii, and type scale. Applied them to song rows and queue surfaces while retaining LYNE's existing glass treatment and light/dark palette.
+- Added a crossfade cover renderer for fullscreen player artwork; it retains LYNE's cover loader and fallback component.
+- Added focused tests for single-track release detection and direct playback/fallback behavior, and included them in the Windows CI test command.
