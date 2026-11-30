@@ -14,7 +14,8 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   { className },
   ref,
 ) {
-  const { usesNativeControls } = useWindowState();
+  const usesNativeControls = window.linerElectron?.platform === "darwin";
+  useWindowState();
 
   return (
     <header
