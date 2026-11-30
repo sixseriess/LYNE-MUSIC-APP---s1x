@@ -82,3 +82,7 @@ The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID
 - Updated the LYNE sidebar shell and navigation controls toward the 2.2 layout: compact LYNE wordmark, 44×36 navigation hit targets, rounded active/hover surfaces, and theme-aware fill tokens. Kept LYNE's offline-mode filtering, route behavior, translation labels, settings modal, and LYNE branding. The upstream sidebar's separate library/profile widgets were not copied because those components are not present in the LYNE source tree and require a separate compatibility port.
 
 - Reworked the top header to the compact 28px 2.2 layout with router-aware back/forward controls and LYNE's existing animated window-control component. The LYNE wordmark remains in the sidebar; the existing window-control IPC and minimize/maximize/close behavior are retained.
+
+- Added a LYNE-native library rail to the refreshed sidebar for Liked Songs, Cached Songs, Local Files, owned playlists, and saved playlists. It reads existing LYNE library/cache/local-file stores and uses existing collection routes; it does not create or migrate library records.
+- Added a signed-in avatar shortcut to the existing `/user/:username` profile page. That page continues to use LYNE's current user-profile API and profile-pin endpoint rather than replacing them with upstream profile storage.
+- Build validation caught an incorrect barrel import for `useLikesCover`; corrected it to the hook's actual module path. The corrected branch head is being rebuilt.
