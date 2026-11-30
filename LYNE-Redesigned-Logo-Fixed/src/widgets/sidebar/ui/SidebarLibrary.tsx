@@ -44,14 +44,10 @@ function Cover({ item }: { item: Item }) {
 }
 
 function useSidebarItems(): Item[] {
-  const likesCover = useLikesCover();
   const { data: owned } = usePlaylistsList();
   const { data: saved } = useExternalItems("playlist");
   const localLoad = useLocalLibraryStore((state) => state.load);
-  const localCount = useLocalLibraryStore((state) => state.records.length);
   const cachedLoad = useCachedTracksStore((state) => state.load);
-  const cachedCount = useCachedTracksStore((state) => state.items.length);
-  const cachedVisible = useCachedTracksStore((state) => state.visibleOnline);
 
   useEffect(() => {
     void localLoad();
@@ -80,11 +76,11 @@ function useSidebarItems(): Item[] {
 
     return [
       { key: "likes", title: "Liked Songs", href: "/library/playlist?id=likes", special: "likes" as const },
-      ...(localCount > 0 ? [{ key: "local", title: "Local Files", href: "/library/local", special: "local" as const }] : []),
-      ...(cachedVisible && cachedCount > 0 ? [{ key: "cached", title: "Cached Songs", href: "/library/cached", special: "cached" as const }] : []),
+      { key: "cached", title: "Cached Songs", href: "/library/cached", special: "cached" as const },
+      { key: "local", title: "Local Files", href: "/library/local", special: "local" as const },
       ...playlistItems,
     ];
-  }, [owned.playlists, saved, localCount, cachedCount, cachedVisible, likesCover]);
+  }, [owned.playlists, saved]);
 }
 
 export function SidebarLibrary() {
