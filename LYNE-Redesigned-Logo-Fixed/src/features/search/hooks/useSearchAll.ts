@@ -34,19 +34,20 @@ export function useSearchAll(
     try {
       const res = await api.search(q, "all");
       if (requestId !== latestRequestIdRef.current) return;
-      setItems(res.items);
+      setItems(res.items.slice(0, options.limit));
       setPartialWarning(undefined);
       lastFetchedQueryRef.current = q;
       setHasLoaded(true);
     } catch {
       if (requestId !== latestRequestIdRef.current) return;
       setItems([]);
-      setPartialWarning(undefined);
+      lastFetchedQueryRef.current = q;
+      setPartialWarning("Search could not be completed. Press Enter to try again.");
       setHasLoaded(true);
     } finally {
       if (requestId === latestRequestIdRef.current) setLoading(false);
     }
-  }, []);
+  }, [options.limit]);
 
   useEffect(() => {
     if (trimmed.length < 2) {
@@ -61,7 +62,7 @@ export function useSearchAll(
 
     if (!options.enabled) return;
 
-    if (lastFetchedQueryRef.current === trimmed && items.length > 0) {
+    if (lastFetchedQueryRef.current === trimmed) {
       setLoading(false);
       setHasLoaded(true);
       return;
@@ -70,7 +71,7 @@ export function useSearchAll(
     setLoading(true);
     const requestId = ++latestRequestIdRef.current;
     const timer = setTimeout(() => {
-      if (lastFetchedQueryRef.current === trimmed && items.length > 0) {
+      if (lastFetchedQueryRef.current === trimmed) {
         setLoading(false);
         setHasLoaded(true);
         return;
@@ -81,7 +82,7 @@ export function useSearchAll(
     return () => {
       clearTimeout(timer);
     };
-  }, [items.length, options.debounceMs, options.enabled, runRequest, trimmed]);
+  }, [options.debounceMs, options.enabled, runRequest, trimmed]);
 
   const runNow = useCallback(() => {
     if (!shouldRunSearch) return;
