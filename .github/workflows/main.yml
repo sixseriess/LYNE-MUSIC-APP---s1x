@@ -57,7 +57,7 @@ jobs:
 
       - name: Verify stream-quality and LYNE deeplink tests
         working-directory: ${{ steps.project.outputs.working-directory }}
-        run: pnpm exec vitest run src/shared/youtube/innertube/innertubeAudioFormats.test.ts electron/deeplink.test.ts src/features/player/engine/myWave.test.ts src/features/collection/lib/openRelease.test.ts
+        run: pnpm exec vitest run src/shared/youtube/innertube/innertubeAudioFormats.test.ts electron/deeplink.test.ts src/features/player/engine/myWave.test.ts src/features/collection/lib/openRelease.test.ts src/features/library/hooks/usePlaylists.test.tsx
 
       - name: Read LYNE version
         id: app-version
