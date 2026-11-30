@@ -1,9 +1,6 @@
 import { forwardRef, memo } from "react";
-import { motion } from "framer-motion";
-import WindowControls, {
-  WINDOW_CONTROLS_LAYOUT_ID,
-  WINDOW_CONTROLS_MORPH,
-} from "@/features/navigation/ui/WindowControls";
+import WindowControls from "@/features/navigation/ui/WindowControls";
+import { useWindowState } from "@/features/navigation";
 import { cn } from "@/shared/lib";
 import { HistoryNavIsland } from "./HistoryNavIsland";
 
@@ -17,6 +14,8 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   { className },
   ref,
 ) {
+  const { usesNativeControls } = useWindowState();
+
   return (
     <header
       ref={ref}
@@ -30,15 +29,16 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
       <HistoryNavIsland className="ml-[8px] gap-[8px]" />
 
       <div className="flex items-center gap-[8px] mr-[6px] shrink-0">
-        <motion.div
-          layoutId={WINDOW_CONTROLS_LAYOUT_ID}
-          transition={WINDOW_CONTROLS_MORPH}
-          data-no-window-drag
-          data-no-tooltip="true"
-          className="h-[28px] flex items-center gap-[2px] px-[2px] rounded-[9px] shrink-0 bg-bg-glass backdrop-blur-[20px]"
-        >
-          <WindowControls bare />
-        </motion.div>
+        {!usesNativeControls && (
+          <div
+            data-no-window-drag
+            data-window-controls
+            data-no-tooltip="true"
+            className="flex items-center gap-[10px] shrink-0 select-none pointer-events-auto"
+          >
+            <WindowControls bare />
+          </div>
+        )}
       </div>
     </header>
   );
