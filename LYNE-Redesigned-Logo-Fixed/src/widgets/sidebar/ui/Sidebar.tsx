@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { SidebarNavItems } from "./SidebarNavItems";
+import { SidebarLibrary } from "./SidebarLibrary";
 import { SidebarSettingsButton } from "./SidebarSettingsButton";
 import { cn } from "@/shared/lib";
 import logo from "@/assets/lyne-wordmark.png";
@@ -27,12 +28,14 @@ function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
         />
       </div>
 
-      <nav className="relative flex-1 min-h-0 flex flex-col items-center gap-[8px] pt-[2px]">
+      <nav className="relative shrink-0 flex flex-col items-center gap-[8px] pt-[2px]">
         <SidebarNavItems
           searchOpen={searchOpen}
           onSearchToggle={onSearchToggle}
         />
       </nav>
+
+      <SidebarLibrary />
 
       <div className="shrink-0 flex flex-col items-center pt-[8px] pb-[8px]">
         <SidebarSettingsButton />
