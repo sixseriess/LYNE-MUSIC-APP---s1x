@@ -69,3 +69,10 @@ This is a substantial source migration, not a safe one-file UI update. Reconcile
 ## Current finding
 
 The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID, but it retains Liner-prefixed local storage keys and the Liner music API base URL. Those identifiers are part of the current persistence and service contract and must be treated as compatibility-sensitive until confirmed against a real installed LYNE build.
+
+## Incremental port completed
+
+- Added `src/features/collection/lib/openRelease.ts`, adapted to LYNE's existing catalog adapter (`api.getAlbum`, `toClientTrack`, and `mediaUrl`) and player engine.
+- Search-result album selection now follows the newer desktop interaction: known multi-track albums/EPs open their collection page; a one-track release is played directly; unknown release metadata gets a short lookup window and safely falls back to opening the album page.
+- This does not replace LYNE's catalog, player, account storage, or social API.
+- The change is committed on the migration branch only. A Windows build and runtime regression tests are still required before merge or release.
