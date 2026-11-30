@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PlaylistFill } from "@mingcute/react";
-import { usePlaylistsList, useExternalItems, useLikesCover } from "@/features/library";
+import { usePlaylistsList, useExternalItems } from "@/features/library";
+import { useLikesCover } from "@/features/library/hooks/useLikesCover";
 import { useCachedTracksStore } from "@/features/library/cached";
 import { useLocalLibraryStore } from "@/features/library/local";
 import CachedSongsCover from "@/features/library/cached/ui/CachedSongsCover";
