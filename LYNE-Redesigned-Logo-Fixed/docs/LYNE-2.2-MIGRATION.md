@@ -22,6 +22,22 @@ Status: preparation only. This document records compatibility constraints before
 8. Preserve LYNE-specific features and files that do not exist in upstream, including listening stats/Wrapped work, My Wave logic, LYNE social pages/API, and LYNE branding assets.
 9. Keep the existing playlist/liked-song/local-file behavior and regression fixes when reconciling upstream changes.
 
+## Persistence and identity findings
+
+The current LYNE client declares these compatibility-sensitive values:
+
+- Electron app name: `LYNE`; Windows AppUserModelID: `com.lyne.music`.
+- Packaged identity: `desktopName: "lyne"`, `appId: "com.lyne.music"`, product name `LYNE`, executable `lyne`.
+- Encrypted auth files: `auth/session.json` and `auth/youtube-session.json`, rooted under Electron `app.getPath("userData")`.
+- Renderer auth fallback key: `liner_auth_session`.
+- IndexedDB: `liner_db_v1`, schema version 4.
+- LYNE My Wave preference key: `lyne_my_wave_mode_v1`.
+- LYNE social account/token and preferences are managed separately in the LYNE social API integration.
+
+The upstream 2.2.0 source currently inspected also uses `liner_db_v1` at schema version 4 and the same encrypted auth file names. This is encouraging for compatibility, but it is not proof that a real installed LYNE profile will be discovered: Electron's `userData` directory is derived from packaged app identity. Keep LYNE's package identity and verify the resolved path on Windows before shipping.
+
+Do not rename legacy `liner_*` keys just because the visible product name is LYNE. They are existing persisted identifiers and changing them can make user data appear to vanish.
+
 ## Initial source comparison
 
 A recursive Git tree comparison was made between the current LYNE-bundled client and upstream desktop 2.2.0:
