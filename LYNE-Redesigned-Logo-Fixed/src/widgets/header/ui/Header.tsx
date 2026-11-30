@@ -1,6 +1,5 @@
 import { forwardRef, memo } from "react";
 import WindowControls from "@/features/navigation/ui/WindowControls";
-import { useWindowState } from "@/features/navigation";
 import { cn } from "@/shared/lib";
 import { HistoryNavIsland } from "./HistoryNavIsland";
 
@@ -15,7 +14,6 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   ref,
 ) {
   const usesNativeControls = window.linerElectron?.platform === "darwin";
-  useWindowState();
 
   return (
     <header
