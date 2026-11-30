@@ -20,6 +20,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header(
   return (
     <header
       ref={ref}
+      data-lyne-header
       data-window-drag
       className={cn(
         "relative z-45 w-full shrink-0 select-none bg-transparent h-[28px] flex items-center justify-between",
