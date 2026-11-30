@@ -172,6 +172,23 @@ describe("usePlaylist", () => {
     expect(result?.data?.tracks).toHaveLength(300);
   });
 
+  it("opens older playlists through the legacy endpoint when compact reads return 404", async () => {
+    const notFound = Object.assign(new Error("Not found"), { status: 404 });
+    (api.readUserPlaylist as any).mockRejectedValue(notFound);
+    (api.getUserPlaylist as any).mockResolvedValue({
+      playlist,
+      items: items(2),
+    });
+
+    act(() => root.render(<Probe id="pl1" />));
+    await flush();
+
+    expect(api.getUserPlaylist).toHaveBeenCalledWith("pl1");
+    expect(result?.data?.tracks).toHaveLength(2);
+    expect(result?.data?.title).toBe("Big");
+    expect(result?.isLoading).toBe(false);
+  });
+
   it("revisits from cache and only revalidates with the stored etag", async () => {
     (api.readUserPlaylist as any).mockResolvedValue({
       notModified: false,
