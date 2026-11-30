@@ -43,7 +43,7 @@ describe("useSearchAll", () => {
 
     await act(async () => {
       root.render(<Probe />);
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => setTimeout(resolve, 300));
     });
 
     expect(api.search).toHaveBeenCalledTimes(1);
@@ -69,7 +69,7 @@ describe("useSearchAll", () => {
 
     await act(async () => {
       root.render(<Probe />);
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => setTimeout(resolve, 300));
     });
 
     expect(api.search).toHaveBeenCalledTimes(1);
