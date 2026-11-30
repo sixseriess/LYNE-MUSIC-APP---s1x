@@ -6,7 +6,6 @@ import { Tooltip } from "@/shared/ui";
 import { SidebarNavItems } from "./SidebarNavItems";
 import { SidebarLibrary } from "./SidebarLibrary";
 import { SidebarSettingsButton } from "./SidebarSettingsButton";
-import { cn } from "@/shared/lib";
 import logo from "@/assets/lyne-wordmark.png";
 
 export interface SidebarProps {
@@ -18,33 +17,35 @@ function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
   const user = useAuthStore((state) => state.user);
 
   return (
-    <div
-      className={cn(
-        "h-full w-[58px] rounded-xl flex flex-col overflow-hidden border-none bg-bg-glass backdrop-blur-[20px]",
-      )}
-    >
-      <div className="shrink-0 flex items-center justify-center pt-[11px] pb-[9px]">
-        <img
-          src={logo}
-          alt="LYNE"
-          width={46}
-          height={23}
-          draggable={false}
-          className="h-[23px] w-[46px] object-contain theme-logo select-none"
-        />
+    <div className="h-full w-[56px] flex flex-col items-center gap-[6px]">
+      <div className="w-full min-h-0 flex flex-col">
+        <nav className="shrink-0 flex flex-col items-center gap-[8px] pt-[11px] pb-[14px]">
+          <Link
+            to="/"
+            title="LYNE"
+            draggable={false}
+            className="mb-[9px] flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+          >
+            <img
+              src={logo}
+              alt="LYNE"
+              width={34}
+              height={26}
+              draggable={false}
+              className="h-[26px] w-auto max-w-[38px] object-contain select-none"
+            />
+          </Link>
+          <SidebarNavItems
+            searchOpen={searchOpen}
+            onSearchToggle={onSearchToggle}
+          />
+          <SidebarSettingsButton />
+        </nav>
+
+        <SidebarLibrary />
       </div>
 
-      <nav className="relative shrink-0 flex flex-col items-center gap-[8px] pt-[2px]">
-        <SidebarNavItems
-          searchOpen={searchOpen}
-          onSearchToggle={onSearchToggle}
-        />
-      </nav>
-
-      <SidebarLibrary />
-
-      <div className="shrink-0 flex flex-col items-center gap-[8px] pt-[8px] pb-[8px]">
-        <SidebarSettingsButton />
+      <div className="mt-auto shrink-0 flex flex-col items-center pb-[6px]">
         {user?.username ? (
           <Tooltip content="Your profile" side="right" sideOffset={12}>
             <Link
