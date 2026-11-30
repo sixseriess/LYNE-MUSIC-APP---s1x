@@ -76,3 +76,5 @@ The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID
 - Search-result album selection now follows the newer desktop interaction: known multi-track albums/EPs open their collection page; a one-track release is played directly; unknown release metadata gets a short lookup window and safely falls back to opening the album page.
 - This does not replace LYNE's catalog, player, account storage, or social API.
 - The change is committed on the migration branch only. A Windows build and runtime regression tests are still required before merge or release.
+
+- Added LYNE-mapped aliases for the newer desktop design tokens (brand accent, fill/surface, control radii, and type scale) while retaining LYNE's existing light/dark theme values. This establishes a compatibility layer for subsequent component ports; it does not replace LYNE's global theme or add upstream font dependencies.
