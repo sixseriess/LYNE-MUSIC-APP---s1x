@@ -15,14 +15,23 @@ function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
         "h-full w-[58px] rounded-xl flex flex-col overflow-hidden border-none bg-bg-glass backdrop-blur-[20px]",
       )}
     >
-      <nav className="relative flex-1 flex flex-col items-center gap-[20px] pt-[16px]">
+      <div className="shrink-0 flex items-center justify-center pt-[11px] pb-[9px]">
+        <span
+          aria-label="LYNE"
+          className="select-none text-[12px] font-black tracking-[-0.08em] text-text-primary"
+        >
+          LYNE
+        </span>
+      </div>
+
+      <nav className="relative flex-1 min-h-0 flex flex-col items-center gap-[8px] pt-[2px]">
         <SidebarNavItems
           searchOpen={searchOpen}
           onSearchToggle={onSearchToggle}
         />
       </nav>
 
-      <div className="pt-[16px] pb-[16px] shrink-0 flex flex-col justify-center items-center gap-[20px]">
+      <div className="shrink-0 flex flex-col items-center pt-[8px] pb-[8px]">
         <SidebarSettingsButton />
       </div>
     </div>
