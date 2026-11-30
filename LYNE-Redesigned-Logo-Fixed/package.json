@@ -1,12 +1,11 @@
 {
   "name": "@lyne/client",
-  "version": "0.2.19",
+  "version": "0.2.20",
   "type": "module",
   "private": true,
   "description": "LYNE Music Player",
   "author": {
-    "name": "hkamori",
-    "email": "dev@tryliner.fun"
+    "name": "LYNE"
   },
   "desktopName": "lyne",
   "main": "dist-electron/main.js",
@@ -61,7 +60,7 @@
     "linux": {
       "executableName": "lyne",
       "syncDesktopName": true,
-      "maintainer": "hkamori <dev@tryliner.fun>",
+      "maintainer": "LYNE",
       "icon": "build/icons",
       "target": [
         "AppImage",

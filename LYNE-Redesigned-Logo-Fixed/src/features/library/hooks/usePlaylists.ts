@@ -8,6 +8,7 @@ import {
   type ApiUserPlaylistItem,
 } from "@/shared/api";
 import { queryCache } from "@/shared/cache/queryCache";
+import { statusOf } from "@/features/connectivity";
 import type { Track } from "@/shared/types";
 
 export interface LibraryPlaylistSummary {
@@ -36,6 +37,32 @@ export interface LibraryPlaylistDetail {
 }
 
 const FIRST_PAGE_SIZE = 100;
+
+// Existing playlists created before compact playlist reads were introduced
+// can still return 404 from the compact endpoint. Fall back to the legacy
+// detail endpoint so those playlists remain openable without rewriting them.
+async function readPlaylistCompat(
+  id: string,
+  options: { limit?: number; etag?: string } = {},
+) {
+  try {
+    return await api.readUserPlaylist(id, options);
+  } catch (error) {
+    if (statusOf(error) !== 404) throw error;
+    const legacy = await api.getUserPlaylist(id);
+    return {
+      notModified: false as const,
+      partial: false,
+      trackCount: legacy.items.length,
+      durationMs: legacy.items.reduce(
+        (sum, item) => sum + (item.track?.durationMs || 0),
+        0,
+      ),
+      playlist: legacy.playlist,
+      items: legacy.items,
+    };
+  }
+}
 
 type PlaylistList = { playlists: LibraryPlaylistSummary[]; total: number };
 
@@ -303,7 +330,7 @@ export function usePlaylist(id: string | null) {
 
     const fetchFirstPage = async () => {
       try {
-        const response = await api.readUserPlaylist(id, {
+        const response = await readPlaylistCompat(id, {
           limit: FIRST_PAGE_SIZE,
         });
         if (!active || complete || response.notModified) return;
@@ -325,7 +352,7 @@ export function usePlaylist(id: string | null) {
         ? queryCache.get<string>(etagKey)
         : undefined;
       try {
-        const response = await api.readUserPlaylist(id, { etag });
+        const response = await readPlaylistCompat(id, { etag });
         if (!active) return;
         complete = true;
         if (response.notModified) return;

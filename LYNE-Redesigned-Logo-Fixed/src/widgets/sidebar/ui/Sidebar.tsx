@@ -1,7 +1,12 @@
 import { memo } from "react";
+import { Link } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+import { Tooltip } from "@/shared/ui";
 import { SidebarNavItems } from "./SidebarNavItems";
+import { SidebarLibrary } from "./SidebarLibrary";
 import { SidebarSettingsButton } from "./SidebarSettingsButton";
-import { cn } from "@/shared/lib";
+import logo from "@/assets/lyne-wordmark.png";
 
 export interface SidebarProps {
   searchOpen: boolean;
@@ -9,21 +14,49 @@ export interface SidebarProps {
 }
 
 function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
-  return (
-    <div
-      className={cn(
-        "h-full w-[58px] rounded-xl flex flex-col overflow-hidden border-none bg-bg-glass backdrop-blur-[20px]",
-      )}
-    >
-      <nav className="relative flex-1 flex flex-col items-center gap-[20px] pt-[16px]">
-        <SidebarNavItems
-          searchOpen={searchOpen}
-          onSearchToggle={onSearchToggle}
-        />
-      </nav>
+  const user = useAuthStore((state) => state.user);
 
-      <div className="pt-[16px] pb-[16px] shrink-0 flex flex-col justify-center items-center gap-[20px]">
-        <SidebarSettingsButton />
+  return (
+    <div className="h-full w-[56px] flex flex-col items-center gap-[6px]">
+      <div className="w-full min-h-0 flex flex-col">
+        <nav className="shrink-0 flex flex-col items-center gap-[8px] pt-[11px] pb-[14px]">
+          <Link
+            to="/"
+            title="LYNE"
+            draggable={false}
+            className="mb-[9px] flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+          >
+            <img
+              src={logo}
+              alt="LYNE"
+              width={34}
+              height={26}
+              draggable={false}
+              className="h-[26px] w-auto max-w-[38px] object-contain select-none"
+            />
+          </Link>
+          <SidebarNavItems
+            searchOpen={searchOpen}
+            onSearchToggle={onSearchToggle}
+          />
+          <SidebarSettingsButton />
+        </nav>
+
+        <SidebarLibrary />
+      </div>
+
+      <div className="mt-auto shrink-0 flex flex-col items-center pb-[6px]">
+        {user?.username ? (
+          <Tooltip content="Your profile" side="right" sideOffset={12}>
+            <Link
+              to={`/user/${encodeURIComponent(user.username)}`}
+              aria-label="Your profile"
+              className="rounded-full transition-transform duration-150 hover:scale-[1.04] active:scale-[0.96]"
+            >
+              <UserAvatar user={user} size={36} className="!rounded-full" />
+            </Link>
+          </Tooltip>
+        ) : null}
       </div>
     </div>
   );
