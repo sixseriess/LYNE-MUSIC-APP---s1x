@@ -2,6 +2,7 @@ import { memo } from "react";
 import { SidebarNavItems } from "./SidebarNavItems";
 import { SidebarSettingsButton } from "./SidebarSettingsButton";
 import { cn } from "@/shared/lib";
+import logo from "@/assets/lyne-wordmark.png";
 
 export interface SidebarProps {
   searchOpen: boolean;
@@ -16,12 +17,14 @@ function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
       )}
     >
       <div className="shrink-0 flex items-center justify-center pt-[11px] pb-[9px]">
-        <span
-          aria-label="LYNE"
-          className="select-none text-[12px] font-black tracking-[-0.08em] text-text-primary"
-        >
-          LYNE
-        </span>
+        <img
+          src={logo}
+          alt="LYNE"
+          width={46}
+          height={23}
+          draggable={false}
+          className="h-[23px] w-[46px] object-contain theme-logo select-none"
+        />
       </div>
 
       <nav className="relative flex-1 min-h-0 flex flex-col items-center gap-[8px] pt-[2px]">
