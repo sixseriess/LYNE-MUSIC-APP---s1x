@@ -78,3 +78,5 @@ The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID
 - The change is committed on the migration branch only. A Windows build and runtime regression tests are still required before merge or release.
 
 - Added LYNE-mapped aliases for the newer desktop design tokens (brand accent, fill/surface, control radii, and type scale) while retaining LYNE's existing light/dark theme values. This establishes a compatibility layer for subsequent component ports; it does not replace LYNE's global theme or add upstream font dependencies.
+
+- Updated the LYNE sidebar shell and navigation controls toward the 2.2 layout: compact LYNE wordmark, 44×36 navigation hit targets, rounded active/hover surfaces, and theme-aware fill tokens. Kept LYNE's offline-mode filtering, route behavior, translation labels, settings modal, and LYNE branding. The upstream sidebar's separate library/profile widgets were not copied because those components are not present in the LYNE source tree and require a separate compatibility port.
