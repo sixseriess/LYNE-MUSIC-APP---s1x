@@ -22,8 +22,9 @@ interface Item {
 }
 
 function Cover({ item }: { item: Item }) {
+  const likesCover = useLikesCover();
   if (item.special === "likes") {
-    const src = useLikesCover();
+    const src = likesCover;
     return <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />;
   }
   if (item.special === "local") return <LocalFilesCover />;
