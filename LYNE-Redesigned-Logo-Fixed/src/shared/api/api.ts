@@ -917,9 +917,23 @@ export const api = {
     return request<ApiLikedTracksPage>(`/v1/me/library/tracks?${params}`);
   },
 
-  async likeTrack(id: string): Promise<void> {
+  async likeTrack(
+    id: string,
+    suppliedSnapshot?: {
+      id: string;
+      title: string;
+      artists: string;
+      durationMs: number;
+      cover?: { url: string };
+      explicit?: boolean;
+    },
+  ): Promise<void> {
     if (isLocalTrackId(id)) throw new Error("Local tracks stay on this device");
-    const track = await clientCatalog.resolveSnapshot(id);
+    // Prefer metadata already attached to the playing track. Resolving it
+    // again through a second catalog request can fail for imported/provider IDs.
+    const track = suppliedSnapshot?.id === id
+      ? suppliedSnapshot
+      : await clientCatalog.resolveSnapshot(id);
     return request<void>(`/v1/me/library/tracks/${encodeURIComponent(id)}`, {
       method: "PUT",
       ...(track

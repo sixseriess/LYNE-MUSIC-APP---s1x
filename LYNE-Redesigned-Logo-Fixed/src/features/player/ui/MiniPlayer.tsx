@@ -325,7 +325,7 @@ function MiniPlayer({
       togglingRef.current = false;
     };
     if (isLiked) {
-      unlikeMutation.mutate(currentTrack.id, { onSettled });
+      unlikeMutation.mutate({ trackId: currentTrack.id, track: currentTrack }, { onSettled });
     } else {
       likeMutation.mutate(currentTrack.id, { onSettled });
     }

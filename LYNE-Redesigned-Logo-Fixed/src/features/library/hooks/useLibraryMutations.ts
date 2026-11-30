@@ -133,7 +133,17 @@ export function useRemoveExternalItem() {
   );
 }
 
-type TrackMutationInput = string | { trackId: string; [key: string]: unknown };
+type TrackSnapshot = {
+  id: string;
+  title: string;
+  artists: string;
+  durationMs: number;
+  coverUrl?: string;
+  explicit?: boolean;
+};
+type TrackMutationInput =
+  | string
+  | { trackId: string; track?: TrackSnapshot; [key: string]: unknown };
 const trackIdFrom = (input: TrackMutationInput) =>
   typeof input === "string" ? input : input.trackId;
 
@@ -145,7 +155,17 @@ export function useLikeTrack() {
     setIsPending(true);
     const rollback = applyOptimisticLike(trackId);
     try {
-      const result = await api.likeTrack(trackId);
+      const snapshot = typeof input === "string" || !input.track
+        ? undefined
+        : {
+            id: input.track.id,
+            title: input.track.title,
+            artists: input.track.artists,
+            durationMs: input.track.durationMs,
+            ...(input.track.coverUrl ? { cover: { url: input.track.coverUrl } } : {}),
+            ...(input.track.explicit !== undefined ? { explicit: input.track.explicit } : {}),
+          };
+      const result = await api.likeTrack(trackId, snapshot);
       notifyLibraryChanged();
       return result;
     } catch (err) {
