@@ -13,6 +13,7 @@ export interface CrossfadeCoverProps {
   sizes?: string;
   transition?: Transition;
   placeholder?: boolean;
+  priority?: boolean;
   unoptimized?: boolean;
 }
 
@@ -27,6 +28,7 @@ export function CrossfadeCover({
   sizes,
   transition = COVER_FADE,
   placeholder = true,
+  priority = false,
   unoptimized,
 }: CrossfadeCoverProps) {
   const [state, setState] = useState<CoverLayerState>(() => {
@@ -90,7 +92,7 @@ export function CrossfadeCover({
               src={layer}
               alt=""
               fill
-              priority
+              priority={priority}
               sizes={sizes}
               unoptimized={unoptimized}
               draggable={false}
