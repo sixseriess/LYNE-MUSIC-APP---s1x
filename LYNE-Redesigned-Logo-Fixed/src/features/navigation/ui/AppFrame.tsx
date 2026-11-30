@@ -13,6 +13,7 @@ import {
   collectionPath,
   collectionPreviewState,
 } from "@/features/collection/lib/collectionPreview";
+import { openRelease } from "@/features/collection/lib/openRelease";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Search3Line,
@@ -733,13 +734,22 @@ export default function AppFrame({ children }: AppFrameProps) {
           coverUrl: it.coverUrl,
           itemData: it,
         });
-        navigate(collectionPath("album", it.id), {
-          state: collectionPreviewState({
-            coverUrl: it.coverUrl,
-            title: it.name || it.title,
-            subtitle: it.artists || it.artist,
-          }),
-        });
+        const trackCount = Number(it.totalTracks ?? it.total_tracks);
+        void openRelease(
+          it.id,
+          () =>
+            navigate(collectionPath("album", it.id), {
+              state: collectionPreviewState({
+                coverUrl: it.coverUrl,
+                title: it.name || it.title,
+                subtitle: it.artists || it.artist,
+              }),
+            }),
+          {
+            releaseType: it.type ?? it.albumType ?? it.album_type,
+            trackCount: Number.isFinite(trackCount) ? trackCount : undefined,
+          },
+        );
       }
     },
     [activeFilter, closeSearch, navigate, addHistoryItem, t],
