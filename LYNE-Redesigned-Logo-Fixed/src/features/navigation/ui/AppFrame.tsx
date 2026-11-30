@@ -81,12 +81,6 @@ const RIGHT_DRAWER_WIDTH = 440;
 const SIDEBAR_WIDTH = 58;
 const SHELL_EDGE_GAP = 6;
 const SEARCH_QUERY_CACHE_TTL_MS = 60_000;
-const LEGACY_LAYOUT_STORAGE_KEYS = [
-  "liner_right_sidebar",
-  "liner_sidebar_position",
-  "liner_sidebar_width",
-  "liner_queue_popup_open",
-] as const;
 
 const AppOverlays = memo(function AppOverlays() {
   return (
@@ -159,12 +153,6 @@ export default function AppFrame({ children }: AppFrameProps) {
   useEffect(() => {
     if (offline && searchOpen) closeSearch();
   }, [offline, searchOpen, closeSearch]);
-
-  useEffect(() => {
-    for (const key of LEGACY_LAYOUT_STORAGE_KEYS) {
-      localStorage.removeItem(key);
-    }
-  }, []);
 
   const handleQueuePopupToggle = useCallback((open: boolean) => {
     setQueuePopupOpen(open);
