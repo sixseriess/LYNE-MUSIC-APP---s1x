@@ -1575,12 +1575,52 @@ class PlayerEngine {
   ): Promise<void> {
     const trackId = track.id;
     const cached = lyricsCache.get(trackId);
-    const candidate =
+    let candidate =
       cached?.candidate ??
       (await readStoredLocalLyrics(localFileId(trackId))) ??
       (await linerDb.getLyrics(trackId).catch(() => null))?.candidate ??
       null;
     if (token !== this.lyricsLoadToken || signal.aborted) return;
+
+    // Local audio often has no embedded lyrics. Search by its metadata so the
+    // player can still show lyrics even when the file contains no lyric tags.
+    if (!candidate) {
+      const fallback = await api
+        .searchLyrics(lyricsHint(track), signal)
+        .catch(() => null);
+      if (token !== this.lyricsLoadToken || signal.aborted) return;
+      const fallbackCandidate = fallback?.candidate;
+      if (
+        fallbackCandidate &&
+        shouldCacheLyricsCandidate(fallbackCandidate)
+      ) {
+        candidate = fallbackCandidate;
+        const fallbackProviders = [
+          {
+            provider: candidate.provider,
+            syncLevel: candidate.syncLevel,
+            quality: candidate.quality.total,
+            candidate,
+          },
+        ];
+        lyricsCache.set(trackId, candidate, fallbackProviders);
+        void linerDb.putLyrics({
+          trackId,
+          syncLevel: candidate.syncLevel,
+          quality: candidate.quality.total,
+          activeProvider: candidate.provider,
+          availableProviders: fallbackProviders,
+          rawLyrics: candidate.lyrics.content,
+          rawFormat: candidate.lyrics.format,
+          candidate,
+          lastCheckedAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        this.showLyricsCandidate(trackId, candidate, fallbackProviders);
+        return;
+      }
+    }
+
     if (!candidate) {
       this.showNoLyrics(trackId, null);
       return;
