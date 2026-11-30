@@ -734,7 +734,9 @@ export default function AppFrame({ children }: AppFrameProps) {
           coverUrl: it.coverUrl,
           itemData: it,
         });
-        const trackCount = Number(it.totalTracks ?? it.total_tracks);
+        const trackCount = Number(
+          it.trackCount ?? it.totalTracks ?? it.total_tracks,
+        );
         void openRelease(
           it.id,
           () =>
@@ -746,7 +748,8 @@ export default function AppFrame({ children }: AppFrameProps) {
               }),
             }),
           {
-            releaseType: it.type ?? it.albumType ?? it.album_type,
+            releaseType:
+              it.releaseType ?? it.albumType ?? it.album_type ?? it.type,
             trackCount: Number.isFinite(trackCount) ? trackCount : undefined,
           },
         );
