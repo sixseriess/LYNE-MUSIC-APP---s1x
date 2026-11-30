@@ -92,3 +92,8 @@ The existing LYNE bundle already uses LYNE branding and the LYNE Electron app ID
 - Added the 2.2 theme token aliases for fill/surface colors, control/item/panel radii, and type scale. Applied them to song rows and queue surfaces while retaining LYNE's existing glass treatment and light/dark palette.
 - Added a crossfade cover renderer for fullscreen player artwork; it retains LYNE's cover loader and fallback component.
 - Added focused tests for single-track release detection and direct playback/fallback behavior, and included them in the Windows CI test command.
+
+- Ported the compatibility fixes from the existing desktop follow-up work: likes now send a supplied current-track snapshot when available, older playlists retry through the legacy read endpoint after a 404, local tracks can search lyrics by metadata when no embedded/stored lyrics exist, and all-search no longer loops on empty/failed results.
+- Added Windows CI regression coverage for single-release playback, legacy playlist reads, and all-search empty/error handling.
+- Added stable shell data attributes for the sidebar, main content, queue drawer, header, and search surfaces so the unified frosted-glass styling is scoped to LYNE's actual app chrome.
+- Prepared the branch package version as 0.2.20; this is not a published release.
