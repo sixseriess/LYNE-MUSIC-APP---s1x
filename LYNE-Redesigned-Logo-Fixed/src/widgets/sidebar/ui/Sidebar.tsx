@@ -1,4 +1,8 @@
 import { memo } from "react";
+import { Link } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+import { Tooltip } from "@/shared/ui";
 import { SidebarNavItems } from "./SidebarNavItems";
 import { SidebarLibrary } from "./SidebarLibrary";
 import { SidebarSettingsButton } from "./SidebarSettingsButton";
@@ -11,6 +15,8 @@ export interface SidebarProps {
 }
 
 function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
+  const user = useAuthStore((state) => state.user);
+
   return (
     <div
       className={cn(
@@ -37,8 +43,19 @@ function Sidebar({ searchOpen, onSearchToggle }: SidebarProps) {
 
       <SidebarLibrary />
 
-      <div className="shrink-0 flex flex-col items-center pt-[8px] pb-[8px]">
+      <div className="shrink-0 flex flex-col items-center gap-[8px] pt-[8px] pb-[8px]">
         <SidebarSettingsButton />
+        {user?.username ? (
+          <Tooltip content="Your profile" side="right" sideOffset={12}>
+            <Link
+              to={`/user/${encodeURIComponent(user.username)}`}
+              aria-label="Your profile"
+              className="rounded-full transition-transform duration-150 hover:scale-[1.04] active:scale-[0.96]"
+            >
+              <UserAvatar user={user} size={36} className="!rounded-full" />
+            </Link>
+          </Tooltip>
+        ) : null}
       </div>
     </div>
   );
