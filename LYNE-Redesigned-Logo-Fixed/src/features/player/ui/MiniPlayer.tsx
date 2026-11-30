@@ -324,10 +324,11 @@ function MiniPlayer({
     const onSettled = () => {
       togglingRef.current = false;
     };
+    const mutationInput = { trackId: currentTrack.id, track: currentTrack };
     if (isLiked) {
-      unlikeMutation.mutate(currentTrack.id, { onSettled });
+      unlikeMutation.mutate(mutationInput, { onSettled });
     } else {
-      likeMutation.mutate(currentTrack.id, { onSettled });
+      likeMutation.mutate(mutationInput, { onSettled });
     }
   }, [currentTrack, isLiked, likeMutation, unlikeMutation]);
 
