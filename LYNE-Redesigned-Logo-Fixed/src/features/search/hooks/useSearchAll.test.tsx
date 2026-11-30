@@ -41,9 +41,11 @@ describe("useSearchAll", () => {
       return null;
     }
 
-    await act(async () => {
+    act(() => {
       root.render(<Probe />);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
     expect(api.search).toHaveBeenCalledTimes(1);
