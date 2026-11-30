@@ -1,6 +1,6 @@
 # LYNE desktop 2.2 migration audit
 
-Status: preparation only. This document records compatibility constraints before replacing the bundled desktop client. It is not a claim that the migration is complete.
+Status: migration preparation and persistence hardening. The new desktop UI/foundation has not yet been ported. This document records compatibility constraints and verified branch changes; it is not a claim that the migration is complete.
 
 ## Scope
 
@@ -49,6 +49,11 @@ A recursive Git tree comparison was made between the current LYNE-bundled client
 - 105 LYNE-bundled paths not present upstream.
 
 This is a substantial source migration, not a safe one-file UI update. Reconcile the upstream changes in logical groups and retain LYNE-only modules rather than replacing the directory wholesale.
+
+## Branch changes made
+
+- Removed the startup cleanup that deleted `liner_right_sidebar`, `liner_sidebar_position`, `liner_sidebar_width`, and `liner_queue_popup_open` from local storage. These are existing layout-preference keys; deleting them during startup could reset a user's saved layout. The change is isolated to `lyne-new-liner-foundation-work`.
+- No database, auth-session, account, playlist, liked-song, or listening-history records were migrated, deleted, or rewritten by this change.
 
 ## Required validation before release
 
